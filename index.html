@@ -1821,15 +1821,14 @@
     .bento-hud-item,
     .bento-box,
     .bento-pub-card,
-    .career-bento-card,
+    .career-bento-box,
     .profile-bento-card,
     .toolkit-bento-card,
-    .creds-bento-col,
+    .cred-bento-box,
     .service-bento-card,
-    .dispatch-bento-console,
-    .msg-console-card,
-    .bento-timeline-card,
-    .bento-card {
+    .contact-channels-bento,
+    .bento-form-card,
+    .bento-footer {
       background: transparent !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
@@ -1841,11 +1840,13 @@
     .bento-hud-item:hover,
     .bento-box:hover,
     .bento-pub-card:hover,
-    .career-bento-card:hover,
+    .career-bento-box:hover,
     .profile-bento-card:hover,
     .toolkit-bento-card:hover,
-    .creds-bento-col:hover,
-    .service-bento-card:hover {
+    .cred-bento-box:hover,
+    .service-bento-card:hover,
+    .contact-channels-bento:hover,
+    .bento-form-card:hover {
       background: rgba(0, 0, 0, 0.18) !important;
       border-color: rgba(56, 189, 248, 0.55) !important;
     }
@@ -1970,13 +1971,18 @@
       }
 
       .bento-matrix-grid,
-      .pub-bento-grid,
-      .career-bento-grid,
+      .bento-pub-grid,
+      .bento-career-grid,
       .about-bento-grid,
-      .creds-bento-grid,
-      .services-bento-grid,
+      .bento-cred-grid,
+      .bento-services-grid,
+      .bento-contact-grid,
       .form-row-2col {
         grid-template-columns: 1fr !important;
+      }
+
+      .toolkit-pills-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
       }
 
       .bento-box.span-2,
