@@ -2081,7 +2081,7 @@
       border-radius: 4px;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 640px) {
       #monitor-screen-ui {
         display: none !important;
       }
@@ -3101,7 +3101,7 @@
       const monitorUI = document.getElementById("monitor-screen-ui");
       function updateMonitorOverlay(frameVal, img) {
         if (!monitorUI || !img || !img.naturalWidth) return;
-        if (frameVal < 585 || frameVal > 725 || window.innerWidth <= 900) {
+        if (frameVal < 560 || frameVal > 760 || window.innerWidth <= 640) {
           monitorUI.style.opacity = "0";
           monitorUI.classList.remove("is-visible");
           return;
@@ -3123,8 +3123,8 @@
         monitorUI.style.height = (nh * 0.234) + "px";
 
         let alpha = 1;
-        if (frameVal < 615) alpha = (frameVal - 585) / 30;
-        else if (frameVal > 710) alpha = (725 - frameVal) / 15;
+        if (frameVal < 590) alpha = (frameVal - 560) / 30;
+        else if (frameVal > 735) alpha = (760 - frameVal) / 25;
         monitorUI.style.opacity = String(Math.max(0, Math.min(1, alpha)));
         monitorUI.classList.add("is-visible");
       }
