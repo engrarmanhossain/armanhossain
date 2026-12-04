@@ -32,10 +32,10 @@
       --accent-indigo: #818CF8;
       --accent-emerald: #10B981;
       --accent-glow: rgba(56, 189, 248, 0.35);
-      --text-white: #F8FAFC;
-      --text-slate: #CBD5E1;
-      --text-muted: #94A3B8;
-      --text-dim: #64748B;
+      --text-white: #FFFFFF;
+      --text-slate: #F1F5F9;
+      --text-muted: #E2E8F0;
+      --text-dim: #CBD5E1;
       --font-display: 'Bebas Neue', 'Oswald', sans-serif;
       --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
       --font-body: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
@@ -1859,7 +1859,26 @@
     #content-container div,
     #content-container label,
     #content-container a {
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92), 0 1px 3px rgba(0, 0, 0, 0.98);
+    }
+
+    #content-container p,
+    #content-container li {
+      font-weight: 500;
+      color: #F1F5F9;
+    }
+
+    .hero-status-pill,
+    .section-tag-pill {
+      background: rgba(2, 6, 23, 0.45) !important;
+      border-color: rgba(56, 189, 248, 0.45) !important;
+      color: #7DD3FC !important;
+    }
+
+    .btn-bento-glass {
+      background: rgba(2, 6, 23, 0.45) !important;
+      border-color: rgba(255, 255, 255, 0.3) !important;
+      color: #FFFFFF !important;
     }
 
     .bento-section {
