@@ -1987,6 +1987,104 @@
       .bento-btn-row {
         flex-direction: column;
       }
+      #about.bento-section {
+        max-width: min(300px, 21.5vw);
+      }
+    }
+
+    /* Monitor Screen Overlay (appears inside the physical monitor in 3.mp4) */
+    #monitor-screen-ui {
+      position: fixed;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease-out;
+      background: linear-gradient(160deg, rgba(8, 13, 28, 0.95) 0%, rgba(15, 23, 42, 0.92) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 4px;
+      padding: 8px 10px;
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.14), 0 0 16px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transform-origin: left center;
+      transform: perspective(900px) rotateY(4deg);
+    }
+
+    #monitor-screen-ui.is-visible {
+      pointer-events: auto;
+    }
+
+    .mon-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 6px;
+    }
+
+    .mon-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid #38BDF8;
+      flex-shrink: 0;
+    }
+
+    .mon-name {
+      font-family: var(--font-body);
+      font-size: clamp(9px, 0.85vw, 12px);
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+
+    .mon-role {
+      font-family: var(--font-mono);
+      font-size: clamp(7px, 0.62vw, 9px);
+      color: #7DD3FC;
+      line-height: 1.2;
+    }
+
+    .mon-bio {
+      font-size: clamp(7.5px, 0.65vw, 9.5px);
+      color: #E2E8F0;
+      line-height: 1.35;
+      margin: 4px 0;
+    }
+
+    .mon-tools-label {
+      font-family: var(--font-mono);
+      font-size: clamp(6.5px, 0.55vw, 8px);
+      color: #38BDF8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 3px;
+    }
+
+    .mon-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .mon-tool-pill {
+      font-family: var(--font-mono);
+      font-size: clamp(6.5px, 0.55vw, 8px);
+      font-weight: 600;
+      color: #F8FAFC;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 900px) {
+      #monitor-screen-ui {
+        display: none !important;
+      }
     }
   </style></head>
 <body>
@@ -2034,6 +2132,33 @@
 
   <!-- Cinematic Vignette Overlay -->
   <div id="canvas-overlay"></div>
+
+  <!-- Monitor Screen UI (synced to the desk monitor in 3.mp4) -->
+  <div id="monitor-screen-ui" aria-hidden="true">
+    <div class="mon-header">
+      <img src="profile.png" alt="Engr. Arman Hossain" class="mon-avatar">
+      <div>
+        <div class="mon-name">Engr. Arman Hossain</div>
+        <div class="mon-role">Electrical &amp; Electronic Engineer</div>
+      </div>
+    </div>
+    <div class="mon-bio">
+      30 MW power plant erection &amp; commissioning (Rolls-Royce B35:40, MWM), SCADA automation &amp; published IEEE researcher.
+    </div>
+    <div>
+      <div class="mon-tools-label">Technical Toolkit</div>
+      <div class="mon-tools">
+        <span class="mon-tool-pill">MATLAB</span>
+        <span class="mon-tool-pill">HOMER PRO</span>
+        <span class="mon-tool-pill">AUTOCAD</span>
+        <span class="mon-tool-pill">LTSPICE</span>
+        <span class="mon-tool-pill">CST STUDIO</span>
+        <span class="mon-tool-pill">TIA PORTAL</span>
+        <span class="mon-tool-pill">PYTHON</span>
+        <span class="mon-tool-pill">POWER BI</span>
+      </div>
+    </div>
+  </div>
 
   <!-- Giant Hero Title (Layered behind person on initial load) -->
   <div class="hero-title-wrap">
@@ -2969,7 +3094,39 @@
         }
 
         lastRenderedFloat = clamped;
+        updateMonitorOverlay(clamped, imgA);
         lastRenderedImg = imgA;
+      }
+
+      const monitorUI = document.getElementById("monitor-screen-ui");
+      function updateMonitorOverlay(frameVal, img) {
+        if (!monitorUI || !img || !img.naturalWidth) return;
+        if (frameVal < 585 || frameVal > 725 || window.innerWidth <= 900) {
+          monitorUI.style.opacity = "0";
+          monitorUI.classList.remove("is-visible");
+          return;
+        }
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = canvas.width / dpr;
+        const ch = canvas.height / dpr;
+        const iw = img.naturalWidth;
+        const ih = img.naturalHeight;
+        const scale = Math.max(cw / iw, ch / ih);
+        const nw = iw * scale;
+        const nh = ih * scale;
+        const cx = (cw - nw) * 0.5;
+        const cy = (ch - nh) * 0.5;
+
+        monitorUI.style.left = (cx + nw * 0.241) + "px";
+        monitorUI.style.top = (cy + nh * 0.470) + "px";
+        monitorUI.style.width = (nw * 0.178) + "px";
+        monitorUI.style.height = (nh * 0.234) + "px";
+
+        let alpha = 1;
+        if (frameVal < 615) alpha = (frameVal - 585) / 30;
+        else if (frameVal > 710) alpha = (725 - frameVal) / 15;
+        monitorUI.style.opacity = String(Math.max(0, Math.min(1, alpha)));
+        monitorUI.classList.add("is-visible");
       }
 
       // Read current scroll progress
