@@ -104,7 +104,7 @@
     /* Hero Background Title - Top Left */
     .hero-title-wrap {
       position: absolute;
-      top: 92px;
+      top: 28px;
       left: 32px;
       right: auto;
       text-align: left;
@@ -1930,6 +1930,110 @@
     @media (hover: none) {
       .bento-section .section-wrap-header::after {
         content: 'Tap title to explore →';
+      }
+    }
+
+    /* ==========================================================================
+       RIGHT-EDGE VERTICAL NAVBAR & LEFT-COLUMN DETAILS LAYOUT
+       ========================================================================== */
+    @media (min-width: 901px) {
+      .nav-dock-wrapper {
+        position: fixed;
+        right: 16px;
+        top: 50%;
+        left: auto;
+        transform: translateY(-50%);
+        width: auto;
+        padding: 0;
+        margin: 0;
+        z-index: 1000;
+      }
+
+      .nav-dock {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 16px 12px;
+        border-radius: 22px;
+        width: 168px;
+        max-width: 168px;
+        background: rgba(11, 17, 33, 0.38);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .nav-brand {
+        justify-content: center;
+        text-align: center;
+        font-size: 11px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        white-space: normal;
+        line-height: 1.25;
+      }
+
+      .nav-links {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+
+      .nav-link-item a {
+        display: block;
+        text-align: center;
+        padding: 7px 10px;
+        font-size: 11.5px;
+      }
+
+      .nav-cta-btn {
+        justify-content: center;
+        padding: 9px 12px;
+        font-size: 11px;
+      }
+
+      /* Keep center clear for subject: confine Details sections & HUD strip to left column */
+      #content-container {
+        max-width: 100%;
+        padding: 24px 200px 100px 32px;
+      }
+
+      .bento-hud-strip {
+        max-width: 440px;
+        grid-template-columns: repeat(2, 1fr);
+        margin-left: 0;
+        margin-right: auto;
+      }
+
+      .bento-section {
+        max-width: 440px;
+        width: 100%;
+        margin-left: 0;
+        margin-right: auto;
+      }
+
+      .bento-section .section-wrap-header {
+        display: block;
+        width: 100%;
+      }
+
+      .bento-matrix-grid,
+      .pub-bento-grid,
+      .career-bento-grid,
+      .about-bento-grid,
+      .creds-bento-grid,
+      .services-bento-grid,
+      .form-row-2col {
+        grid-template-columns: 1fr !important;
+      }
+
+      .bento-box.span-2,
+      .bento-box.span-3 {
+        grid-column: span 1 !important;
+      }
+
+      .bento-btn-row {
+        flex-direction: column;
       }
     }
   </style></head>
