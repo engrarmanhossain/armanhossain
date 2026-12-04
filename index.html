@@ -1990,6 +1990,9 @@
       #about.bento-section {
         max-width: min(300px, 21.5vw);
       }
+      #about .profile-bento-card {
+        display: none;
+      }
     }
 
     /* Monitor Screen Overlay (appears inside the physical monitor in 3.mp4) */
@@ -3101,7 +3104,7 @@
       const monitorUI = document.getElementById("monitor-screen-ui");
       function updateMonitorOverlay(frameVal, img) {
         if (!monitorUI || !img || !img.naturalWidth) return;
-        if (frameVal < 560 || frameVal > 760 || window.innerWidth <= 640) {
+        if (frameVal < 570 || frameVal > 760 || window.innerWidth <= 640) {
           monitorUI.style.opacity = "0";
           monitorUI.classList.remove("is-visible");
           return;
@@ -3117,14 +3120,14 @@
         const cx = (cw - nw) * 0.5;
         const cy = (ch - nh) * 0.5;
 
-        monitorUI.style.left = (cx + nw * 0.241) + "px";
-        monitorUI.style.top = (cy + nh * 0.470) + "px";
-        monitorUI.style.width = (nw * 0.178) + "px";
-        monitorUI.style.height = (nh * 0.234) + "px";
+        monitorUI.style.left = (cx + nw * 0.250) + "px";
+        monitorUI.style.top = (cy + nh * 0.456) + "px";
+        monitorUI.style.width = (nw * 0.192) + "px";
+        monitorUI.style.height = (nh * 0.242) + "px";
 
         let alpha = 1;
-        if (frameVal < 590) alpha = (frameVal - 560) / 30;
-        else if (frameVal > 735) alpha = (760 - frameVal) / 25;
+        if (frameVal < 585) alpha = (frameVal - 570) / 15;
+        else if (frameVal > 745) alpha = (760 - frameVal) / 15;
         monitorUI.style.opacity = String(Math.max(0, Math.min(1, alpha)));
         monitorUI.classList.add("is-visible");
       }
