@@ -2855,7 +2855,7 @@
 <!-- Smooth Scroll Animation Script -->
   <script>
     (function() {
-      const TOTAL_FRAMES = 600;
+      const TOTAL_FRAMES = 1200;
       const canvas = document.getElementById('animation-canvas');
       const ctx = canvas.getContext('2d', { alpha: false });
       ctx.imageSmoothingEnabled = true;
@@ -2864,7 +2864,7 @@
       const images = new Array(TOTAL_FRAMES);
       let targetFrame = 0;
       let currentFrame = 0;
-      let lastRenderedIndex = -1;
+      let lastRenderedFloat = -1;
       let lastRenderedImg = null;
 
       // Construct frame filename: ezgif-frame-001.jpg ... ezgif-frame-240.jpg
@@ -2885,11 +2885,12 @@
       }
 
       // Draw image to fill canvas preserving aspect ratio (cover mode)
-      function drawImageCover(img) {
+      function drawImageCover(img, alpha = 1) {
         if (!img || !img.complete || img.naturalWidth === 0) return;
 
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
+        ctx.globalAlpha = alpha;
 
         const cw = canvas.width;
         const ch = canvas.height;
@@ -2903,6 +2904,7 @@
         const cy = (ch - nh) * 0.5;
 
         ctx.drawImage(img, 0, 0, iw, ih, cx, cy, nw, nh);
+        ctx.globalAlpha = 1;
       }
 
       // Safe frame retrieval to guarantee zero blank frames during fast scrolling
@@ -2924,18 +2926,31 @@
         return images[0];
       }
 
-      // Render frame if changed
-      function renderFrame(index, force = false) {
-        const img = getSafeFrame(index);
-        if (!img || !img.complete || img.naturalWidth === 0) return;
+      // Render frame with sub-frame crossfade blending for ultra-smooth motion
+      function renderFrame(floatIndex, force = false) {
+        const clamped = Math.max(0, Math.min(TOTAL_FRAMES - 1, floatIndex));
+        const baseIdx = Math.floor(clamped);
+        const nextIdx = Math.min(TOTAL_FRAMES - 1, baseIdx + 1);
+        const frac = clamped - baseIdx;
 
-        if (!force && index === lastRenderedIndex && img === lastRenderedImg) {
+        const imgA = getSafeFrame(baseIdx);
+        if (!imgA || !imgA.complete || imgA.naturalWidth === 0) return;
+
+        if (!force && Math.abs(clamped - lastRenderedFloat) < 0.002 && imgA === lastRenderedImg) {
           return;
         }
 
-        drawImageCover(img);
-        lastRenderedIndex = index;
-        lastRenderedImg = img;
+        drawImageCover(imgA, 1);
+
+        if (frac > 0.015 && nextIdx !== baseIdx) {
+          const imgB = images[nextIdx];
+          if (imgB && imgB.complete && imgB.naturalWidth > 0 && imgB !== imgA) {
+            drawImageCover(imgB, frac);
+          }
+        }
+
+        lastRenderedFloat = clamped;
+        lastRenderedImg = imgA;
       }
 
       // Read current scroll progress
@@ -2959,12 +2974,12 @@
 
         const diff = targetFrame - currentFrame;
         if (Math.abs(diff) > 0.001) {
-          currentFrame += diff * 0.09; // Silky smooth physics damping
+          currentFrame += diff * 0.08; // Ultra-smooth physics damping
         } else {
           currentFrame = targetFrame;
         }
 
-        renderFrame(Math.round(currentFrame));
+        renderFrame(currentFrame);
         requestAnimationFrame(animationLoop);
       }
 
