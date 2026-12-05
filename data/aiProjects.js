@@ -34,6 +34,15 @@ window.aiProjects = [
     repoUrl: ""
   },
   {
+    id: "al-ikhlas-association",
+    title: "AL-IKHLAS ASSOCIATION - Real-Time Intelligence Dashboard",
+    category: "Data & Analytics",
+    description: "Real-time organizational intelligence and operations dashboard delivering live metrics, member coordination, and automated reporting insights.",
+    tags: ["Real-Time Analytics", "Intelligence", "Dashboard", "Automation"],
+    liveUrl: "https://alikhlasassociation.vercel.app/",
+    repoUrl: ""
+  },
+  {
     id: "ai-scada-anomaly",
     title: "Industrial SCADA Anomaly & Load Forecaster",
     category: "Data & Analytics",
