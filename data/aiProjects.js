@@ -43,6 +43,15 @@ window.aiProjects = [
     repoUrl: ""
   },
   {
+    id: "talksphere-ai",
+    title: "TalkSphere AI - Your English Speaking Partner",
+    category: "Generative AI",
+    description: "Interactive conversational AI speaking partner providing real-time English fluency practice, pronunciation feedback, and guided dialogue coaching.",
+    tags: ["Generative AI", "Voice & NLP", "LLM APIs", "Prompt Engineering"],
+    liveUrl: "https://talksphereai.vercel.app/",
+    repoUrl: ""
+  },
+  {
     id: "ai-scada-anomaly",
     title: "Industrial SCADA Anomaly & Load Forecaster",
     category: "Data & Analytics",
