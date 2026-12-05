@@ -2168,6 +2168,173 @@
       }
     }
 
+    /* ==========================================================================
+       AI EXPERTISE & APPLIED PROJECTS SECTION
+       ========================================================================== */
+    #ai-expertise.bento-section {
+      max-width: 1020px !important;
+      width: 100%;
+    }
+
+    .ai-bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .ai-project-card {
+      background: rgba(11, 17, 33, 0.38);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      height: 100%;
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.28);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.28s ease,
+                  background 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+
+    .ai-project-card:hover {
+      transform: translateY(-4px);
+      background: rgba(11, 17, 33, 0.48);
+      border-color: rgba(56, 189, 248, 0.48);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 18px 40px rgba(0, 0, 0, 0.42), 0 0 24px rgba(56, 189, 248, 0.18);
+    }
+
+    .ai-card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-cat-badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #7DD3FC;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .ai-card-title {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.3;
+    }
+
+    .ai-card-desc {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #F1F5F9;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ai-card-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ai-tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-tech-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: #E2E8F0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 3px 9px;
+      border-radius: 9999px;
+    }
+
+    .ai-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .ai-btn-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #38BDF8 0%, #6366F1 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ai-btn-live:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.55);
+    }
+
+    .ai-btn-repo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9999px;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .ai-btn-repo:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.6);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    @media (max-width: 1024px) {
+      .ai-bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .ai-bento-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
   </style></head>
 <body>
 
@@ -2250,6 +2417,7 @@
         </a>
         <ul class="nav-links">
           <li class="nav-link-item"><a href="#expertise">Overview</a></li>
+          <li class="nav-link-item"><a href="#ai-expertise">AI Expertise</a></li>
           <li class="nav-link-item"><a href="#research">Research Hub</a></li>
           <li class="nav-link-item"><a href="#career">Career</a></li>
           <li class="nav-link-item"><a href="#about">About</a></li>
@@ -2421,6 +2589,17 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- SECTION: AI EXPERTISE & APPLIED PROJECTS -->
+    <section class="bento-section" id="ai-expertise">
+      <div class="section-wrap-header">
+        <span class="section-tag-pill">APPLIED AI SYSTEMS</span>
+        <h2 class="section-heading-lg">AI Expertise &amp; Applied Projects</h2>
+        <p class="section-heading-sub">Practical experience building LLM workflows, industrial automation pipelines, and intelligent analytics systems for engineering and research.</p>
+      </div>
+
+      <div class="ai-bento-grid" id="ai-projects-grid"></div>
     </section>
 
     <!-- SECTION: RESEARCH PUBLICATIONS BENTO HUB -->
@@ -3668,6 +3847,52 @@
         showMsgFeedback('&#9888; Clipboard not available in this browser. Please copy manually.', false);
       }
     }
+  </script>
+  <script src="data/aiProjects.js"></script>
+  <script>
+    (function() {
+      var grid = document.getElementById('ai-projects-grid');
+      if (!grid || !Array.isArray(window.aiProjects)) return;
+
+      var extIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>';
+      var codeIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>';
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      grid.innerHTML = window.aiProjects.map(function(proj) {
+        var tagsHtml = (proj.tags || []).map(function(t) {
+          return '<span class="ai-tech-pill">' + esc(t) + '</span>';
+        }).join('');
+
+        var hasLive = proj.liveUrl && proj.liveUrl.trim() !== '';
+        var hasRepo = proj.repoUrl && proj.repoUrl.trim() !== '';
+        var actionsHtml = '';
+        if (hasLive || hasRepo) {
+          actionsHtml = '<div class="ai-card-actions">' +
+            (hasLive ? '<a href="' + esc(proj.liveUrl) + '" target="_blank" rel="noopener noreferrer" class="ai-btn-live">' + extIcon + ' Live Demo</a>' : '') +
+            (hasRepo ? '<a href="' + esc(proj.repoUrl) + '" target="_blank" rel="noopener noreferrer" class="ai-btn-repo">' + codeIcon + ' Source / Case Study</a>' : '') +
+            '</div>';
+        }
+
+        return '<article class="ai-project-card" id="' + esc(proj.id) + '">' +
+          '<div class="ai-card-top">' +
+            '<span class="ai-cat-badge">' + esc(proj.category) + '</span>' +
+            '<h3 class="ai-card-title">' + esc(proj.title) + '</h3>' +
+            '<p class="ai-card-desc">' + esc(proj.description) + '</p>' +
+          '</div>' +
+          '<div class="ai-card-bottom">' +
+            '<div class="ai-tech-tags">' + tagsHtml + '</div>' +
+            actionsHtml +
+          '</div>' +
+        '</article>';
+      }).join('');
+    })();
   </script>
 </body>
 </html>
