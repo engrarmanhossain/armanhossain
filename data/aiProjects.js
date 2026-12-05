@@ -16,6 +16,15 @@
  */
 window.aiProjects = [
   {
+    id: "electrical-work-tracker",
+    title: "Electrical Work Tracker & Asset Dashboard",
+    category: "Workflow Automation",
+    description: "Real-time industrial electrical work tracking and asset management web dashboard for monitoring power plant tasks, maintenance logs, and equipment status.",
+    tags: ["Asset Tracking", "Power Plant Ops", "Dashboard", "Automation"],
+    liveUrl: "https://ailppewt.vercel.app/",
+    repoUrl: ""
+  },
+  {
     id: "ai-scada-anomaly",
     title: "Industrial SCADA Anomaly & Load Forecaster",
     category: "Data & Analytics",
