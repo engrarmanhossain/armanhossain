@@ -25,6 +25,15 @@ window.aiProjects = [
     repoUrl: ""
   },
   {
+    id: "ekmutho-hashi-dashboard",
+    title: "Ekmutho Hashi | Community Charity & Relief Distribution Dashboard",
+    category: "Data & Analytics",
+    description: "Community charity and relief distribution tracking dashboard streamlining donation transparency, beneficiary records, and regional aid logistics.",
+    tags: ["Community Relief", "Analytics", "Dashboard", "Automation"],
+    liveUrl: "https://ekmuthohashi.vercel.app/",
+    repoUrl: ""
+  },
+  {
     id: "ai-scada-anomaly",
     title: "Industrial SCADA Anomaly & Load Forecaster",
     category: "Data & Analytics",
