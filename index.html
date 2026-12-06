@@ -2396,6 +2396,100 @@
       color: #F8FAFC;
     }
 
+    /* ==========================================================================
+       MOBILE VIEW AUDIT & POLISH (<= 900px & <= 480px)
+       ========================================================================== */
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .ieb-brand-badge {
+        margin: 10px auto 4px;
+      }
+
+      .hero-title-wrap {
+        top: 126px !important;
+        left: 16px !important;
+      }
+
+      .hero-title {
+        font-size: clamp(36px, 11vw, 58px) !important;
+      }
+
+      #content-container {
+        padding: 8px 14px 84px !important;
+        overflow-x: hidden;
+      }
+
+      .hero-viewport-section {
+        min-height: auto !important;
+        padding: 66px 0 24px !important;
+        margin-bottom: 28px !important;
+      }
+
+      .hero-bento-card {
+        max-width: 100% !important;
+        padding: 20px 16px !important;
+      }
+
+      .hero-headline {
+        font-size: clamp(32px, 8.5vw, 48px) !important;
+      }
+
+      .bento-section {
+        max-width: 100% !important;
+        margin-bottom: 44px !important;
+      }
+
+      .bento-box,
+      .bento-pub-card,
+      .career-bento-box,
+      .profile-bento-card,
+      .toolkit-bento-card,
+      .cred-bento-box,
+      .service-bento-card,
+      .contact-channels-bento,
+      .bento-form-card,
+      .ai-project-card {
+        padding: 18px 16px !important;
+      }
+
+      .channel-value-text,
+      .pub-doi-pill {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .scroll-explore-cue {
+        bottom: 12px;
+        font-size: 9.5px;
+        padding: 5px 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .bento-btn-row {
+        grid-template-columns: 1fr !important;
+      }
+
+      .social-logo-btn {
+        font-size: 10.5px;
+        padding: 6px 9px;
+      }
+
+      .toolkit-pill-name {
+        font-size: 10.5px;
+        text-align: center;
+      }
+
+      .hero-status-pill {
+        font-size: 10px;
+        padding: 5px 10px;
+      }
+    }
+
   </style></head>
 <body>
 
