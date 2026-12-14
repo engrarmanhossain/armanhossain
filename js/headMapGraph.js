@@ -96,8 +96,8 @@
   let pinchDist = null;
 
   function radiusForExpertise(exp) {
-    const map = { 1: 11, 2: 15, 3: 19, 4: 24, 5: 30 };
-    return map[Math.max(1, Math.min(5, Math.round(exp || 3)))] || 19;
+    const map = { 1: 10, 2: 14, 3: 18, 4: 22, 5: 27 };
+    return map[Math.max(1, Math.min(5, Math.round(exp || 3)))] || 18;
   }
 
   function starsForExpertise(exp) {
@@ -115,9 +115,9 @@
   }
 
   function getFitZoom() {
-    if (width < 520) return 0.45;
-    if (width < 820) return 0.62;
-    return Math.max(0.62, Math.min(0.98, Math.min(width / 960, height / 430)));
+    if (width < 520) return 0.36;
+    if (width < 820) return 0.52;
+    return Math.max(0.48, Math.min(0.92, Math.min(width / 1180, height / 520)));
   }
 
   function buildGraphFromData() {
@@ -153,8 +153,8 @@
     nodeMap.set(centerNode.id, centerNode);
 
     // 2. Domain Hub Nodes (wide elliptical layout for half-screen landscape)
-    const domainRadiusX = 290;
-    const domainRadiusY = 125;
+    const domainRadiusX = 360;
+    const domainRadiusY = 148;
     const domainChildren = new Map();
     dataSource.domains.forEach((d) => domainChildren.set(d.id, []));
     dataSource.nodes.forEach((n) => {
@@ -174,7 +174,7 @@
         color: d.color,
         glow: d.glow,
         expertise: 5,
-        r: 31,
+        r: 25,
         description: d.description,
         x: ax,
         y: ay,
@@ -193,17 +193,17 @@
         color: d.color
       });
 
-      // 3. Skill / Milestone Nodes around each Domain Hub
+      // 3. Skill / Milestone Nodes fanned outward around each Domain Hub
       const children = domainChildren.get(d.id) || [];
-      const spread = Math.PI * 0.72;
+      const spread = Math.PI * 0.78;
       children.forEach((item, idx) => {
         const offset = children.length === 1
           ? 0
           : ((idx / (children.length - 1)) - 0.5) * spread;
         const angle = d.angle + offset;
-        const dist = 115 + (idx % 2) * 28;
-        const sx = ax + Math.cos(angle) * dist * 1.28;
-        const sy = ay + Math.sin(angle) * dist * 0.85;
+        const dist = 128 + (idx % 2) * 34;
+        const sx = ax + Math.cos(angle) * dist * 1.35;
+        const sy = ay + Math.sin(angle) * dist * 0.92;
 
         const skillNode = {
           id: item.id,
@@ -365,8 +365,8 @@
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const dist = Math.hypot(dx, dy) || 1;
-      const rest = l.kind === 'cross' ? 230 : (a.type === 'center' ? 185 : 112);
-      const strength = l.kind === 'cross' ? 0.004 : 0.025;
+      const rest = l.kind === 'cross' ? 300 : (a.type === 'center' ? 245 : 138);
+      const strength = l.kind === 'cross' ? 0.002 : 0.024;
       const force = (dist - rest) * strength * alpha;
       const fx = (dx / dist) * force;
       const fy = (dy / dist) * force;
@@ -375,17 +375,20 @@
       if (b !== dragNode) { b.vx -= fx; b.vy -= fy; }
     }
 
-    // Collision & label spacing repulsion
+    // Elliptical label-aware collision & spacing repulsion
     for (let i = 0; i < nodes.length; i++) {
       const a = nodes[i];
       for (let j = i + 1; j < nodes.length; j++) {
         const b = nodes[j];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        const dist = Math.hypot(dx, dy) || 0.5;
-        const minDist = a.r + b.r + 36;
-        if (dist < minDist) {
-          const push = ((minDist - dist) / dist) * 0.28 * Math.max(alpha, 0.12);
+        const rx = a.r + b.r + 108;
+        const ry = a.r + b.r + 48;
+        const nx = dx / rx;
+        const ny = dy / ry;
+        const ellipDist = Math.hypot(nx, ny) || 0.01;
+        if (ellipDist < 1) {
+          const push = ((1 - ellipDist) / ellipDist) * 0.34 * Math.max(alpha, 0.14);
           const fx = dx * push;
           const fy = dy * push;
           if (a !== dragNode) { a.vx -= fx; a.vy -= fy; }
@@ -450,7 +453,7 @@
     const focusNeighbors = activeFocusId ? getConnectedIds(activeFocusId) : null;
     const hasSearch = searchQuery.trim().length > 0;
 
-    // 1. Links
+    // 1. Links (smooth quadratic Bezier curves)
     for (let i = 0; i < links.length; i++) {
       const l = links[i];
       if (l.kind === 'cross' && !showCrossLinks) continue;
@@ -464,42 +467,57 @@
 
       const aActive = isNodeHighlighted(a);
       const bActive = isNodeHighlighted(b);
-      let opacity = l.kind === 'cross' ? 0.45 : 0.32;
+      let opacity = l.kind === 'cross' ? 0.36 : 0.34;
 
       if (activeDomain !== 'all' || hasSearch) {
-        opacity = (aActive && bActive) ? (l.kind === 'cross' ? 0.72 : 0.55) : 0.06;
+        opacity = (aActive && bActive) ? (l.kind === 'cross' ? 0.72 : 0.58) : 0.05;
       }
 
       if (activeFocusId) {
         const touchesFocus = l.source === activeFocusId || l.target === activeFocusId;
-        opacity = touchesFocus ? 0.9 : Math.min(opacity, 0.12);
+        opacity = touchesFocus ? 0.92 : Math.min(opacity, 0.08);
       }
+
+      const dx = pb.x - pa.x;
+      const dy = pb.y - pa.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const curveSign = (i % 2 === 0 ? 1 : -1);
+      const bend = l.kind === 'cross'
+        ? Math.min(48, dist * 0.16) * curveSign
+        : Math.min(18, dist * 0.08);
+      const cx = (pa.x + pb.x) / 2 - (dy / dist) * bend;
+      const cy = (pa.y + pb.y) / 2 + (dx / dist) * bend;
 
       ctx.save();
       ctx.beginPath();
       if (l.kind === 'cross') {
-        ctx.setLineDash([6, 5]);
+        ctx.setLineDash([5, 5]);
         ctx.lineDashOffset = -dashOffset;
-        ctx.lineWidth = Math.max(1.2, 1.6 * camera.zoom);
+        ctx.lineWidth = Math.max(1.1, 1.45 * camera.zoom);
         ctx.strokeStyle = hexToRgba('#38BDF8', opacity);
       } else {
-        ctx.lineWidth = Math.max(1.1, 1.8 * camera.zoom);
+        ctx.lineWidth = Math.max(1.2, 1.9 * camera.zoom);
         ctx.strokeStyle = hexToRgba(l.color, opacity);
       }
       ctx.moveTo(pa.x, pa.y);
-      ctx.lineTo(pb.x, pb.y);
+      ctx.quadraticCurveTo(cx, cy, pb.x, pb.y);
       ctx.stroke();
       ctx.restore();
     }
 
-    // 2. Nodes
-    for (let i = 0; i < nodes.length; i++) {
-      const n = nodes[i];
+    // 2. Nodes (draw skills first, then domain hubs, then center on top)
+    const drawOrder = nodes.slice().sort((a, b) => {
+      const rank = { skill: 0, domain: 1, center: 2 };
+      return (rank[a.type] || 0) - (rank[b.type] || 0);
+    });
+
+    for (let i = 0; i < drawOrder.length; i++) {
+      const n = drawOrder[i];
       const pos = worldToScreen(n.x, n.y);
       const r = n.r * camera.zoom;
 
       // Skip off-screen nodes
-      if (pos.x < -120 || pos.x > width + 120 || pos.y < -120 || pos.y > height + 120) continue;
+      if (pos.x < -160 || pos.x > width + 160 || pos.y < -160 || pos.y > height + 160) continue;
 
       let nodeAlpha = 1;
       const highlighted = isNodeHighlighted(n);
@@ -507,7 +525,7 @@
         nodeAlpha = 0.14;
       }
       if (activeFocusId && n.id !== activeFocusId && !focusNeighbors.has(n.id)) {
-        nodeAlpha = Math.min(nodeAlpha, 0.28);
+        nodeAlpha = Math.min(nodeAlpha, 0.24);
       }
 
       const isSelected = n.id === selectedNodeId;
@@ -518,45 +536,53 @@
 
       // Center Node Pulse Glow
       if (n.type === 'center') {
-        const pulseR = r + 10 + Math.sin(pulsePhase) * 4;
-        const grad = ctx.createRadialGradient(pos.x, pos.y, r * 0.6, pos.x, pos.y, pulseR + 18);
-        grad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+        const pulseR = r + 10 + Math.sin(pulsePhase) * 3.5;
+        const grad = ctx.createRadialGradient(pos.x, pos.y, r * 0.5, pos.x, pos.y, pulseR + 22);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
         grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(pos.x, pos.y, pulseR + 18, 0, Math.PI * 2);
+        ctx.arc(pos.x, pos.y, pulseR + 22, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(pos.x, pos.y, pulseR, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      } else if (n.type === 'domain') {
+        // Distinct orbital ring for Domain Hubs
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, r + 5, 0, Math.PI * 2);
+        ctx.strokeStyle = hexToRgba(n.color, isSelected || isHovered ? 0.85 : 0.35);
+        ctx.lineWidth = 1.25;
         ctx.stroke();
       } else if (isSelected || isHovered || (hasSearch && highlighted)) {
         ctx.beginPath();
         ctx.arc(pos.x, pos.y, r + 6, 0, Math.PI * 2);
-        ctx.fillStyle = hexToRgba(n.color, 0.22);
+        ctx.fillStyle = hexToRgba(n.color, 0.25);
         ctx.fill();
       }
 
       // Node Body
       const bodyGrad = ctx.createRadialGradient(
-        pos.x - r * 0.3,
-        pos.y - r * 0.3,
-        r * 0.1,
+        pos.x - r * 0.32,
+        pos.y - r * 0.32,
+        r * 0.08,
         pos.x,
         pos.y,
         r
       );
       if (n.type === 'center') {
-        bodyGrad.addColorStop(0, '#38BDF8');
-        bodyGrad.addColorStop(1, '#0F172A');
+        bodyGrad.addColorStop(0, '#0EA5E9');
+        bodyGrad.addColorStop(0.65, '#0F172A');
+        bodyGrad.addColorStop(1, '#020617');
       } else if (n.type === 'domain') {
-        bodyGrad.addColorStop(0, hexToRgba(n.color, 0.92));
-        bodyGrad.addColorStop(1, hexToRgba(n.color, 0.35));
+        bodyGrad.addColorStop(0, hexToRgba(n.color, 0.95));
+        bodyGrad.addColorStop(1, hexToRgba(n.color, 0.42));
       } else {
-        bodyGrad.addColorStop(0, hexToRgba(n.color, 0.78));
-        bodyGrad.addColorStop(1, 'rgba(11, 17, 33, 0.92)');
+        bodyGrad.addColorStop(0, hexToRgba(n.color, 0.82));
+        bodyGrad.addColorStop(1, 'rgba(8, 13, 26, 0.94)');
       }
 
       ctx.beginPath();
@@ -564,27 +590,64 @@
       ctx.fillStyle = bodyGrad;
       ctx.fill();
 
-      ctx.lineWidth = isSelected ? 2.6 : (n.type === 'center' ? 2.5 : 1.6);
+      ctx.lineWidth = isSelected ? 2.6 : (n.type === 'center' ? 2.4 : 1.6);
       ctx.strokeStyle = isSelected ? '#FFFFFF' : hexToRgba(n.color, 0.95);
       ctx.stroke();
 
-      // Label
-      const fontSize = n.type === 'center'
-        ? Math.max(11, Math.round(13.5 * camera.zoom))
-        : n.type === 'domain'
-          ? Math.max(10, Math.round(11.5 * camera.zoom))
-          : Math.max(9.5, Math.round(10.5 * camera.zoom));
+      // Subtle inner core ring for Level 5 Expert skill nodes
+      if (n.type === 'skill' && n.expertise >= 5 && r > 12) {
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, r - 4, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
 
-      ctx.font = `${n.type === 'skill' ? 600 : 700} ${fontSize}px "Plus Jakarta Sans", Inter, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
+      // Labels
+      if (n.type === 'center') {
+        const fs = Math.max(9.5, Math.round(11.5 * camera.zoom));
+        ctx.font = `800 ${fs}px "Plus Jakarta Sans", Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText('ARMAN', pos.x, pos.y - fs * 0.58);
+        ctx.fillText('HOSSAIN', pos.x, pos.y + fs * 0.58);
+      } else {
+        const fontSize = n.type === 'domain'
+          ? Math.max(9.5, Math.round(11 * camera.zoom))
+          : Math.max(9, Math.round(10 * camera.zoom));
+        ctx.font = `${n.type === 'domain' ? 700 : 600} ${fontSize}px "Plus Jakarta Sans", Inter, sans-serif`;
 
-      const labelY = pos.y + r + 5;
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = 'rgba(3, 7, 18, 0.92)';
-      ctx.strokeText(n.label, pos.x, labelY);
-      ctx.fillStyle = n.type === 'center' ? '#FFFFFF' : '#F1F5F9';
-      ctx.fillText(n.label, pos.x, labelY);
+        const textW = ctx.measureText(n.label).width;
+        const padX = n.type === 'domain' ? 8 : 6;
+        const pillW = textW + padX * 2;
+        const pillH = fontSize + 6;
+
+        // Place label radially outward (above if node is in upper half relative to hub/center)
+        const placeAbove = n.type === 'skill' && n.y < -40 && (n.y < (nodeMap.get('hub-' + n.domain)?.y || 0) - 8);
+        const pillX = pos.x - pillW / 2;
+        const pillY = placeAbove ? (pos.y - r - pillH - 5) : (pos.y + r + 5);
+        const radius = pillH / 2;
+
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(pillX, pillY, pillW, pillH, radius);
+        } else {
+          ctx.rect(pillX, pillY, pillW, pillH);
+        }
+        ctx.fillStyle = n.type === 'domain' ? 'rgba(3, 7, 18, 0.92)' : 'rgba(3, 7, 18, 0.84)';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = n.type === 'domain'
+          ? hexToRgba(n.color, 0.65)
+          : (isSelected || isHovered ? hexToRgba(n.color, 0.8) : 'rgba(255, 255, 255, 0.1)');
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = n.type === 'domain' ? '#FFFFFF' : '#E2E8F0';
+        ctx.fillText(n.label, pos.x, pillY + pillH / 2 + 0.5);
+      }
 
       ctx.restore();
     }
