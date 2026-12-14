@@ -1,14 +1,17 @@
 /**
  * Interactive Knowledge Network (Head Map) Force-Directed Canvas Engine
- * Renders window.headMapData with physics, zoom/pan, search, domain filters,
- * node inspector, and Sandbox Mode.
+ * Portable module: auto-mounts on #knowledge-network with window.headMapData,
+ * or call window.KnowledgeNetwork.mount(rootElement, data) on any page.
  */
-(function initKnowledgeNetwork() {
-  const dataSource = window.headMapData;
-  const canvas = document.getElementById('kn-canvas');
-  const stage = document.getElementById('kn-stage');
-  const sectionEl = document.getElementById('knowledge-network');
-  if (!dataSource || !canvas || !stage || !sectionEl) return;
+(function (global) {
+  function mountKnowledgeNetwork(rootEl, customData) {
+    const dataSource = customData || global.headMapData;
+    const sectionEl = typeof rootEl === 'string' ? document.querySelector(rootEl) : (rootEl || document.getElementById('knowledge-network'));
+    if (!dataSource || !sectionEl) return null;
+
+    const canvas = sectionEl.querySelector('#kn-canvas') || document.getElementById('kn-canvas');
+    const stage = sectionEl.querySelector('#kn-stage') || document.getElementById('kn-stage');
+    if (!canvas || !stage) return null;
 
   const ctx = canvas.getContext('2d');
 
@@ -1055,6 +1058,14 @@
     }
   });
 
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(() => {
+      resizeCanvas();
+      ensureLoop();
+    });
+    ro.observe(stage);
+  }
+
   window.addEventListener('resize', () => {
     resizeCanvas();
     ensureLoop();
@@ -1067,4 +1078,22 @@
   camera.zoom = getFitZoom();
   camera.targetZoom = camera.zoom;
   ensureLoop();
-})();
+
+  return {
+    resetView: resetCamera,
+    focusNode: focusAndSelectNode,
+    rebuild: () => {
+      buildGraphFromData();
+      resetCamera();
+    }
+  };
+  }
+
+  global.KnowledgeNetwork = { mount: mountKnowledgeNetwork };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => mountKnowledgeNetwork('#knowledge-network', global.headMapData));
+  } else {
+    mountKnowledgeNetwork('#knowledge-network', global.headMapData);
+  }
+})(window);
