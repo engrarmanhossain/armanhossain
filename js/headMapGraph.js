@@ -1,0 +1,1070 @@
+/**
+ * Interactive Knowledge Network (Head Map) Force-Directed Canvas Engine
+ * Renders window.headMapData with physics, zoom/pan, search, domain filters,
+ * node inspector, and Sandbox Mode.
+ */
+(function initKnowledgeNetwork() {
+  const dataSource = window.headMapData;
+  const canvas = document.getElementById('kn-canvas');
+  const stage = document.getElementById('kn-stage');
+  const sectionEl = document.getElementById('knowledge-network');
+  if (!dataSource || !canvas || !stage || !sectionEl) return;
+
+  const ctx = canvas.getContext('2d');
+
+  // UI Elements
+  const searchInput = document.getElementById('kn-search-input');
+  const searchClear = document.getElementById('kn-search-clear');
+  const domainPillsEl = document.getElementById('kn-domain-pills');
+  const crossLinksToggle = document.getElementById('kn-crosslinks-toggle');
+  const sandboxToggle = document.getElementById('kn-sandbox-toggle');
+  const addNodeBtn = document.getElementById('kn-add-node-btn');
+  const resetBtn = document.getElementById('kn-reset-btn');
+  const zoomInBtn = document.getElementById('kn-zoom-in');
+  const zoomOutBtn = document.getElementById('kn-zoom-out');
+
+  const tooltip = document.getElementById('kn-tooltip');
+  const tooltipTitle = document.getElementById('kn-tooltip-title');
+  const tooltipMeta = document.getElementById('kn-tooltip-meta');
+
+  const inspector = document.getElementById('kn-inspector');
+  const inspClose = document.getElementById('kn-insp-close');
+  const inspBadge = document.getElementById('kn-insp-badge');
+  const inspTitle = document.getElementById('kn-insp-title');
+  const inspExpLabel = document.getElementById('kn-insp-exp-label');
+  const inspStars = document.getElementById('kn-insp-stars');
+  const inspBar = document.getElementById('kn-insp-bar');
+  const inspSliderWrap = document.getElementById('kn-insp-slider-wrap');
+  const inspSlider = document.getElementById('kn-insp-slider');
+  const inspSliderVal = document.getElementById('kn-insp-slider-val');
+  const inspDesc = document.getElementById('kn-insp-desc');
+  const inspConnections = document.getElementById('kn-insp-connections');
+
+  const sandboxModal = document.getElementById('kn-sandbox-modal');
+  const sandboxClose = document.getElementById('kn-sandbox-close');
+  const newLabelInput = document.getElementById('kn-new-label');
+  const newDomainSelect = document.getElementById('kn-new-domain');
+  const newExpSlider = document.getElementById('kn-new-exp');
+  const newExpVal = document.getElementById('kn-new-exp-val');
+  const newConnectSelect = document.getElementById('kn-new-connect');
+  const sandboxAddSubmit = document.getElementById('kn-sandbox-add-submit');
+  const sandboxResetBtn = document.getElementById('kn-sandbox-reset-btn');
+
+  // State
+  let nodes = [];
+  let links = [];
+  let nodeMap = new Map();
+  let domainMap = new Map();
+
+  let activeDomain = 'all';
+  let searchQuery = '';
+  let showCrossLinks = true;
+  let sandboxMode = false;
+  let selectedNodeId = null;
+  let hoveredNodeId = null;
+
+  // Physics & Animation State
+  let alpha = 1;
+  let dashOffset = 0;
+  let pulsePhase = 0;
+  let isInView = true;
+  let rafId = null;
+
+  // Viewport / Camera
+  let width = 800;
+  let height = 680;
+  let dpr = 1;
+  const camera = {
+    x: 0,
+    y: 0,
+    zoom: 1,
+    targetX: 0,
+    targetY: 0,
+    targetZoom: 1,
+    animating: false
+  };
+
+  // Pointer / Drag State
+  let dragNode = null;
+  let isPanning = false;
+  let pointerDownPos = { x: 0, y: 0 };
+  let lastPointerPos = { x: 0, y: 0 };
+  let pointerMoved = false;
+  let pinchDist = null;
+
+  function radiusForExpertise(exp) {
+    const map = { 1: 11, 2: 15, 3: 19, 4: 24, 5: 30 };
+    return map[Math.max(1, Math.min(5, Math.round(exp || 3)))] || 19;
+  }
+
+  function starsForExpertise(exp) {
+    const n = Math.max(1, Math.min(5, Math.round(exp || 3)));
+    return '\u2605'.repeat(n) + '\u2606'.repeat(5 - n);
+  }
+
+  function hexToRgba(hex, a) {
+    const clean = hex.replace('#', '');
+    const num = parseInt(clean, 16);
+    const r = (num >> 16) & 255;
+    const g = (num >> 8) & 255;
+    const b = num & 255;
+    return `rgba(${r}, ${g}, ${b}, ${a})`;
+  }
+
+  function getFitZoom() {
+    const minDim = Math.min(width, height);
+    if (width < 520) return 0.56;
+    if (width < 820) return 0.72;
+    return Math.max(0.75, Math.min(1.02, minDim / 700));
+  }
+
+  function buildGraphFromData() {
+    nodes = [];
+    links = [];
+    nodeMap = new Map();
+    domainMap = new Map();
+
+    dataSource.domains.forEach((d) => {
+      domainMap.set(d.id, d);
+    });
+
+    // 1. Center Node
+    const c = dataSource.center;
+    const centerNode = {
+      id: c.id,
+      label: c.label,
+      type: 'center',
+      domain: 'center',
+      color: '#38BDF8',
+      glow: 'rgba(56, 189, 248, 0.45)',
+      expertise: c.expertise || 5,
+      r: 46,
+      description: c.description,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      anchorX: 0,
+      anchorY: 0
+    };
+    nodes.push(centerNode);
+    nodeMap.set(centerNode.id, centerNode);
+
+    // 2. Domain Hub Nodes
+    const domainRadius = 185;
+    const domainChildren = new Map();
+    dataSource.domains.forEach((d) => domainChildren.set(d.id, []));
+    dataSource.nodes.forEach((n) => {
+      if (domainChildren.has(n.domain)) {
+        domainChildren.get(n.domain).push(n);
+      }
+    });
+
+    dataSource.domains.forEach((d) => {
+      const ax = Math.cos(d.angle) * domainRadius;
+      const ay = Math.sin(d.angle) * domainRadius;
+      const hubNode = {
+        id: 'hub-' + d.id,
+        label: d.label,
+        type: 'domain',
+        domain: d.id,
+        color: d.color,
+        glow: d.glow,
+        expertise: 5,
+        r: 31,
+        description: d.description,
+        x: ax,
+        y: ay,
+        vx: 0,
+        vy: 0,
+        anchorX: ax,
+        anchorY: ay
+      };
+      nodes.push(hubNode);
+      nodeMap.set(hubNode.id, hubNode);
+
+      links.push({
+        source: centerNode.id,
+        target: hubNode.id,
+        kind: 'primary',
+        color: d.color
+      });
+
+      // 3. Skill / Milestone Nodes around each Domain Hub
+      const children = domainChildren.get(d.id) || [];
+      const spread = Math.PI * 0.72;
+      children.forEach((item, idx) => {
+        const offset = children.length === 1
+          ? 0
+          : ((idx / (children.length - 1)) - 0.5) * spread;
+        const angle = d.angle + offset;
+        const dist = 115 + (idx % 2) * 28;
+        const sx = ax + Math.cos(angle) * dist;
+        const sy = ay + Math.sin(angle) * dist;
+
+        const skillNode = {
+          id: item.id,
+          label: item.label,
+          type: 'skill',
+          domain: d.id,
+          color: d.color,
+          glow: d.glow,
+          expertise: item.expertise,
+          r: radiusForExpertise(item.expertise),
+          description: item.description,
+          x: sx,
+          y: sy,
+          vx: 0,
+          vy: 0,
+          anchorX: sx,
+          anchorY: sy
+        };
+        nodes.push(skillNode);
+        nodeMap.set(skillNode.id, skillNode);
+
+        links.push({
+          source: hubNode.id,
+          target: skillNode.id,
+          kind: 'primary',
+          color: d.color
+        });
+      });
+    });
+
+    // 4. Cross-Domain Links
+    dataSource.crossLinks.forEach((cl) => {
+      if (nodeMap.has(cl.source) && nodeMap.has(cl.target)) {
+        links.push({
+          source: cl.source,
+          target: cl.target,
+          kind: 'cross',
+          color: '#38BDF8'
+        });
+      }
+    });
+
+    alpha = 0.85;
+    populateSandboxSelects();
+  }
+
+  function populateUIControls() {
+    // Domain Filter Pills
+    const existingPills = domainPillsEl.querySelectorAll('[data-domain]:not([data-domain="all"])');
+    existingPills.forEach((el) => el.remove());
+
+    dataSource.domains.forEach((d) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kn-domain-btn';
+      btn.setAttribute('data-domain', d.id);
+      btn.style.setProperty('--pill-color', d.color);
+      btn.style.setProperty('--pill-glow', d.glow);
+      btn.innerHTML = `<span class="kn-domain-dot" style="background:${d.color}"></span>${d.label}`;
+      domainPillsEl.appendChild(btn);
+    });
+
+    domainPillsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.kn-domain-btn');
+      if (!btn) return;
+      activeDomain = btn.getAttribute('data-domain') || 'all';
+      domainPillsEl.querySelectorAll('.kn-domain-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      alpha = Math.max(alpha, 0.15);
+      ensureLoop();
+    });
+  }
+
+  function populateSandboxSelects() {
+    if (!newDomainSelect || !newConnectSelect) return;
+    newDomainSelect.innerHTML = dataSource.domains
+      .map((d) => `<option value="${d.id}">${d.label}</option>`)
+      .join('');
+
+    const skillNodes = nodes.filter((n) => n.type === 'skill');
+    newConnectSelect.innerHTML = '<option value="">None (Domain Hub only)</option>' +
+      skillNodes.map((n) => `<option value="${n.id}">${n.label}</option>`).join('');
+  }
+
+  // Coordinate Transforms
+  function worldToScreen(wx, wy) {
+    return {
+      x: (wx - camera.x) * camera.zoom + width / 2,
+      y: (wy - camera.y) * camera.zoom + height / 2
+    };
+  }
+
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx - width / 2) / camera.zoom + camera.x,
+      y: (sy - height / 2) / camera.zoom + camera.y
+    };
+  }
+
+  function resizeCanvas() {
+    const rect = stage.getBoundingClientRect();
+    width = Math.max(300, rect.width);
+    height = Math.max(420, rect.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function getConnectedIds(nodeId) {
+    const set = new Set();
+    links.forEach((l) => {
+      if (l.source === nodeId) set.add(l.target);
+      else if (l.target === nodeId) set.add(l.source);
+    });
+    return set;
+  }
+
+  function isNodeHighlighted(node) {
+    const q = searchQuery.trim().toLowerCase();
+    const domainMatch = activeDomain === 'all' || node.type === 'center' || node.domain === activeDomain;
+
+    if (!q) return domainMatch;
+
+    const labelMatch = node.label.toLowerCase().includes(q) ||
+      (node.description && node.description.toLowerCase().includes(q));
+    return domainMatch && labelMatch;
+  }
+
+  // Physics Step
+  function stepPhysics() {
+    if (alpha <= 0.002 && !dragNode) return;
+
+    const kCenter = 0.035;
+    const kAnchor = 0.024;
+    const damping = 0.80;
+
+    // Anchor & center pull
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n === dragNode) continue;
+      if (n.type === 'center') {
+        n.vx += (0 - n.x) * kCenter * alpha;
+        n.vy += (0 - n.y) * kCenter * alpha;
+      } else {
+        n.vx += (n.anchorX - n.x) * kAnchor * alpha;
+        n.vy += (n.anchorY - n.y) * kAnchor * alpha;
+      }
+    }
+
+    // Link springs
+    for (let i = 0; i < links.length; i++) {
+      const l = links[i];
+      const a = nodeMap.get(l.source);
+      const b = nodeMap.get(l.target);
+      if (!a || !b) continue;
+
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const rest = l.kind === 'cross' ? 230 : (a.type === 'center' ? 185 : 112);
+      const strength = l.kind === 'cross' ? 0.004 : 0.025;
+      const force = (dist - rest) * strength * alpha;
+      const fx = (dx / dist) * force;
+      const fy = (dy / dist) * force;
+
+      if (a !== dragNode) { a.vx += fx; a.vy += fy; }
+      if (b !== dragNode) { b.vx -= fx; b.vy -= fy; }
+    }
+
+    // Collision & label spacing repulsion
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 0.5;
+        const minDist = a.r + b.r + 36;
+        if (dist < minDist) {
+          const push = ((minDist - dist) / dist) * 0.28 * Math.max(alpha, 0.12);
+          const fx = dx * push;
+          const fy = dy * push;
+          if (a !== dragNode) { a.vx -= fx; a.vy -= fy; }
+          if (b !== dragNode) { b.vx += fx; b.vy += fy; }
+        }
+      }
+    }
+
+    // Integrate
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n === dragNode) {
+        n.vx = 0;
+        n.vy = 0;
+        continue;
+      }
+      n.vx *= damping;
+      n.vy *= damping;
+      n.x += n.vx;
+      n.y += n.vy;
+    }
+
+    alpha *= 0.975;
+    if (alpha < 0.002) alpha = 0;
+  }
+
+  function stepCamera() {
+    if (!camera.animating) return;
+    camera.x += (camera.targetX - camera.x) * 0.14;
+    camera.y += (camera.targetY - camera.y) * 0.14;
+    camera.zoom += (camera.targetZoom - camera.zoom) * 0.14;
+    if (
+      Math.abs(camera.targetX - camera.x) < 0.3 &&
+      Math.abs(camera.targetY - camera.y) < 0.3 &&
+      Math.abs(camera.targetZoom - camera.zoom) < 0.002
+    ) {
+      camera.x = camera.targetX;
+      camera.y = camera.targetY;
+      camera.zoom = camera.targetZoom;
+      camera.animating = false;
+    }
+  }
+
+  function drawBackdropGrid() {
+    const step = 36 * camera.zoom;
+    if (step < 14) return;
+    const offsetX = ((width / 2 - camera.x * camera.zoom) % step + step) % step;
+    const offsetY = ((height / 2 - camera.y * camera.zoom) % step + step) % step;
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.11)';
+    for (let x = offsetX; x < width; x += step) {
+      for (let y = offsetY; y < height; y += step) {
+        ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
+      }
+    }
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, width, height);
+    drawBackdropGrid();
+
+    const activeFocusId = hoveredNodeId || selectedNodeId;
+    const focusNeighbors = activeFocusId ? getConnectedIds(activeFocusId) : null;
+    const hasSearch = searchQuery.trim().length > 0;
+
+    // 1. Links
+    for (let i = 0; i < links.length; i++) {
+      const l = links[i];
+      if (l.kind === 'cross' && !showCrossLinks) continue;
+
+      const a = nodeMap.get(l.source);
+      const b = nodeMap.get(l.target);
+      if (!a || !b) continue;
+
+      const pa = worldToScreen(a.x, a.y);
+      const pb = worldToScreen(b.x, b.y);
+
+      const aActive = isNodeHighlighted(a);
+      const bActive = isNodeHighlighted(b);
+      let opacity = l.kind === 'cross' ? 0.45 : 0.32;
+
+      if (activeDomain !== 'all' || hasSearch) {
+        opacity = (aActive && bActive) ? (l.kind === 'cross' ? 0.72 : 0.55) : 0.06;
+      }
+
+      if (activeFocusId) {
+        const touchesFocus = l.source === activeFocusId || l.target === activeFocusId;
+        opacity = touchesFocus ? 0.9 : Math.min(opacity, 0.12);
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      if (l.kind === 'cross') {
+        ctx.setLineDash([6, 5]);
+        ctx.lineDashOffset = -dashOffset;
+        ctx.lineWidth = Math.max(1.2, 1.6 * camera.zoom);
+        ctx.strokeStyle = hexToRgba('#38BDF8', opacity);
+      } else {
+        ctx.lineWidth = Math.max(1.1, 1.8 * camera.zoom);
+        ctx.strokeStyle = hexToRgba(l.color, opacity);
+      }
+      ctx.moveTo(pa.x, pa.y);
+      ctx.lineTo(pb.x, pb.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Nodes
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      const pos = worldToScreen(n.x, n.y);
+      const r = n.r * camera.zoom;
+
+      // Skip off-screen nodes
+      if (pos.x < -120 || pos.x > width + 120 || pos.y < -120 || pos.y > height + 120) continue;
+
+      let nodeAlpha = 1;
+      const highlighted = isNodeHighlighted(n);
+      if ((activeDomain !== 'all' || hasSearch) && !highlighted) {
+        nodeAlpha = 0.14;
+      }
+      if (activeFocusId && n.id !== activeFocusId && !focusNeighbors.has(n.id)) {
+        nodeAlpha = Math.min(nodeAlpha, 0.28);
+      }
+
+      const isSelected = n.id === selectedNodeId;
+      const isHovered = n.id === hoveredNodeId;
+
+      ctx.save();
+      ctx.globalAlpha = nodeAlpha;
+
+      // Center Node Pulse Glow
+      if (n.type === 'center') {
+        const pulseR = r + 10 + Math.sin(pulsePhase) * 4;
+        const grad = ctx.createRadialGradient(pos.x, pos.y, r * 0.6, pos.x, pos.y, pulseR + 18);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, pulseR + 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, pulseR, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else if (isSelected || isHovered || (hasSearch && highlighted)) {
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, r + 6, 0, Math.PI * 2);
+        ctx.fillStyle = hexToRgba(n.color, 0.22);
+        ctx.fill();
+      }
+
+      // Node Body
+      const bodyGrad = ctx.createRadialGradient(
+        pos.x - r * 0.3,
+        pos.y - r * 0.3,
+        r * 0.1,
+        pos.x,
+        pos.y,
+        r
+      );
+      if (n.type === 'center') {
+        bodyGrad.addColorStop(0, '#38BDF8');
+        bodyGrad.addColorStop(1, '#0F172A');
+      } else if (n.type === 'domain') {
+        bodyGrad.addColorStop(0, hexToRgba(n.color, 0.92));
+        bodyGrad.addColorStop(1, hexToRgba(n.color, 0.35));
+      } else {
+        bodyGrad.addColorStop(0, hexToRgba(n.color, 0.78));
+        bodyGrad.addColorStop(1, 'rgba(11, 17, 33, 0.92)');
+      }
+
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = bodyGrad;
+      ctx.fill();
+
+      ctx.lineWidth = isSelected ? 2.6 : (n.type === 'center' ? 2.5 : 1.6);
+      ctx.strokeStyle = isSelected ? '#FFFFFF' : hexToRgba(n.color, 0.95);
+      ctx.stroke();
+
+      // Label
+      const fontSize = n.type === 'center'
+        ? Math.max(11, Math.round(13.5 * camera.zoom))
+        : n.type === 'domain'
+          ? Math.max(10, Math.round(11.5 * camera.zoom))
+          : Math.max(9.5, Math.round(10.5 * camera.zoom));
+
+      ctx.font = `${n.type === 'skill' ? 600 : 700} ${fontSize}px "Plus Jakarta Sans", Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      const labelY = pos.y + r + 5;
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(3, 7, 18, 0.92)';
+      ctx.strokeText(n.label, pos.x, labelY);
+      ctx.fillStyle = n.type === 'center' ? '#FFFFFF' : '#F1F5F9';
+      ctx.fillText(n.label, pos.x, labelY);
+
+      ctx.restore();
+    }
+  }
+
+  function loop() {
+    if (!isInView || document.hidden) {
+      rafId = null;
+      return;
+    }
+    dashOffset = (dashOffset + 0.35) % 44;
+    pulsePhase = (pulsePhase + 0.04) % (Math.PI * 2);
+    stepPhysics();
+    stepCamera();
+    render();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function ensureLoop() {
+    if (!rafId && isInView && !document.hidden) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // Hit-testing
+  function findNodeAtScreen(sx, sy) {
+    const world = screenToWorld(sx, sy);
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const n = nodes[i];
+      const hitPad = 6 / camera.zoom;
+      if (Math.hypot(world.x - n.x, world.y - n.y) <= n.r + hitPad) {
+        return n;
+      }
+    }
+    return null;
+  }
+
+  function updateTooltip(node, sx, sy) {
+    if (!node) {
+      tooltip.classList.remove('visible');
+      return;
+    }
+    const dom = domainMap.get(node.domain);
+    const domainName = node.type === 'center' ? 'Core Hub' : (dom ? dom.label : 'Domain');
+    tooltipTitle.innerHTML = `<span class="kn-domain-dot" style="background:${node.color}"></span>${node.label}`;
+    tooltipMeta.textContent = node.type === 'center'
+      ? 'Center Hub • Core Engineer'
+      : `${domainName} • ${starsForExpertise(node.expertise)} (${node.expertise}/5)`;
+    tooltip.style.left = Math.max(90, Math.min(width - 90, sx)) + 'px';
+    tooltip.style.top = Math.max(46, sy - 10) + 'px';
+    tooltip.classList.add('visible');
+  }
+
+  function openInspector(nodeId) {
+    const node = nodeMap.get(nodeId);
+    if (!node) return;
+    selectedNodeId = nodeId;
+
+    const dom = domainMap.get(node.domain);
+    const domainName = node.type === 'center' ? 'Center Hub' : (dom ? dom.label : node.label);
+
+    inspBadge.innerHTML = `<span class="kn-domain-dot" style="background:${node.color}"></span>${domainName}`;
+    inspBadge.style.borderColor = hexToRgba(node.color, 0.5);
+    inspTitle.textContent = node.label;
+    inspExpLabel.textContent = `Expertise Level: ${node.expertise}/5`;
+    inspStars.textContent = starsForExpertise(node.expertise);
+    inspBar.style.width = `${(node.expertise / 5) * 100}%`;
+    inspBar.style.background = node.color;
+    inspDesc.textContent = node.description || '';
+
+    // Sandbox slider
+    const canSlide = sandboxMode && node.type === 'skill';
+    inspSliderWrap.classList.toggle('visible', canSlide);
+    if (canSlide) {
+      inspSlider.value = node.expertise;
+      inspSliderVal.textContent = `${node.expertise}/5`;
+    }
+
+    // Connected nodes
+    const connectedIds = Array.from(getConnectedIds(node.id));
+    inspConnections.innerHTML = '';
+    if (connectedIds.length === 0) {
+      inspConnections.innerHTML = '<span style="font-size:12px;color:var(--text-dim);">No direct links</span>';
+    } else {
+      connectedIds.forEach((cid) => {
+        const cn = nodeMap.get(cid);
+        if (!cn) return;
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'kn-conn-pill';
+        pill.innerHTML = `<span class="kn-domain-dot" style="background:${cn.color}"></span>${cn.label}`;
+        pill.addEventListener('click', () => {
+          focusAndSelectNode(cn.id);
+        });
+        inspConnections.appendChild(pill);
+      });
+    }
+
+    inspector.classList.add('open');
+    ensureLoop();
+  }
+
+  function focusAndSelectNode(nodeId) {
+    const node = nodeMap.get(nodeId);
+    if (!node) return;
+    camera.targetX = node.x;
+    camera.targetY = node.y;
+    camera.targetZoom = Math.max(camera.zoom, 1.05);
+    camera.animating = true;
+    openInspector(nodeId);
+  }
+
+  function resetCamera() {
+    camera.targetX = 0;
+    camera.targetY = 0;
+    camera.targetZoom = getFitZoom();
+    camera.animating = true;
+    ensureLoop();
+  }
+
+  // Pointer Events (Mouse + Touch)
+  function getLocalCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  canvas.addEventListener('mousedown', (e) => {
+    const pos = getLocalCoords(e.clientX, e.clientY);
+    pointerDownPos = { ...pos };
+    lastPointerPos = { ...pos };
+    pointerMoved = false;
+    camera.animating = false;
+
+    const hit = findNodeAtScreen(pos.x, pos.y);
+    if (hit) {
+      dragNode = hit;
+      canvas.classList.add('is-grabbing');
+    } else {
+      isPanning = true;
+      canvas.classList.add('is-grabbing');
+    }
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    const pos = getLocalCoords(e.clientX, e.clientY);
+    if (dragNode) {
+      if (Math.hypot(pos.x - pointerDownPos.x, pos.y - pointerDownPos.y) > 3) {
+        pointerMoved = true;
+      }
+      const world = screenToWorld(pos.x, pos.y);
+      dragNode.x = world.x;
+      dragNode.y = world.y;
+      alpha = Math.max(alpha, 0.35);
+      updateTooltip(dragNode, pos.x, pos.y);
+      ensureLoop();
+      return;
+    }
+
+    if (isPanning) {
+      if (Math.hypot(pos.x - pointerDownPos.x, pos.y - pointerDownPos.y) > 3) {
+        pointerMoved = true;
+      }
+      const dx = (pos.x - lastPointerPos.x) / camera.zoom;
+      const dy = (pos.y - lastPointerPos.y) / camera.zoom;
+      camera.x -= dx;
+      camera.y -= dy;
+      camera.targetX = camera.x;
+      camera.targetY = camera.y;
+      lastPointerPos = { ...pos };
+      ensureLoop();
+      return;
+    }
+
+    // Hover detection when inside canvas
+    if (pos.x >= 0 && pos.x <= width && pos.y >= 0 && pos.y <= height) {
+      const hit = findNodeAtScreen(pos.x, pos.y);
+      hoveredNodeId = hit ? hit.id : null;
+      canvas.classList.toggle('is-pointer', Boolean(hit));
+      updateTooltip(hit, pos.x, pos.y);
+    } else if (hoveredNodeId) {
+      hoveredNodeId = null;
+      canvas.classList.remove('is-pointer');
+      updateTooltip(null);
+    }
+  });
+
+  window.addEventListener('mouseup', (e) => {
+    if (!dragNode && !isPanning) return;
+    const pos = getLocalCoords(e.clientX, e.clientY);
+    if (!pointerMoved) {
+      const hit = findNodeAtScreen(pos.x, pos.y);
+      if (hit) {
+        openInspector(hit.id);
+      } else {
+        selectedNodeId = null;
+        inspector.classList.remove('open');
+      }
+    }
+    dragNode = null;
+    isPanning = false;
+    canvas.classList.remove('is-grabbing');
+  });
+
+  // Wheel Zoom
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const pos = getLocalCoords(e.clientX, e.clientY);
+    const before = screenToWorld(pos.x, pos.y);
+    const factor = e.deltaY < 0 ? 1.1 : 0.9;
+    camera.zoom = Math.max(0.45, Math.min(2.4, camera.zoom * factor));
+    camera.targetZoom = camera.zoom;
+    const after = screenToWorld(pos.x, pos.y);
+    camera.x += before.x - after.x;
+    camera.y += before.y - after.y;
+    camera.targetX = camera.x;
+    camera.targetY = camera.y;
+    camera.animating = false;
+    ensureLoop();
+  }, { passive: false });
+
+  // Touch Events (Drag, Pan, Pinch-to-Zoom, Tap)
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      dragNode = null;
+      isPanning = false;
+      pinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      return;
+    }
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      const pos = getLocalCoords(t.clientX, t.clientY);
+      pointerDownPos = { ...pos };
+      lastPointerPos = { ...pos };
+      pointerMoved = false;
+      camera.animating = false;
+      const hit = findNodeAtScreen(pos.x, pos.y);
+      if (hit) {
+        dragNode = hit;
+      } else {
+        isPanning = true;
+      }
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchDist) {
+      e.preventDefault();
+      const newDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const scale = newDist / pinchDist;
+      pinchDist = newDist;
+      camera.zoom = Math.max(0.45, Math.min(2.4, camera.zoom * scale));
+      camera.targetZoom = camera.zoom;
+      ensureLoop();
+      return;
+    }
+    if (e.touches.length === 1) {
+      e.preventDefault();
+      const t = e.touches[0];
+      const pos = getLocalCoords(t.clientX, t.clientY);
+      if (Math.hypot(pos.x - pointerDownPos.x, pos.y - pointerDownPos.y) > 4) {
+        pointerMoved = true;
+      }
+      if (dragNode) {
+        const world = screenToWorld(pos.x, pos.y);
+        dragNode.x = world.x;
+        dragNode.y = world.y;
+        alpha = Math.max(alpha, 0.35);
+      } else if (isPanning) {
+        camera.x -= (pos.x - lastPointerPos.x) / camera.zoom;
+        camera.y -= (pos.y - lastPointerPos.y) / camera.zoom;
+        camera.targetX = camera.x;
+        camera.targetY = camera.y;
+        lastPointerPos = { ...pos };
+      }
+      ensureLoop();
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', () => {
+    if (!pointerMoved && (dragNode || isPanning)) {
+      const hit = findNodeAtScreen(pointerDownPos.x, pointerDownPos.y);
+      if (hit) {
+        openInspector(hit.id);
+      } else {
+        selectedNodeId = null;
+        inspector.classList.remove('open');
+      }
+    }
+    dragNode = null;
+    isPanning = false;
+    pinchDist = null;
+  });
+
+  // Toolbar & Inspector Listeners
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    searchClear.classList.toggle('visible', searchQuery.length > 0);
+    ensureLoop();
+  });
+
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    searchQuery = '';
+    searchClear.classList.remove('visible');
+    ensureLoop();
+  });
+
+  crossLinksToggle.addEventListener('click', () => {
+    showCrossLinks = !showCrossLinks;
+    crossLinksToggle.classList.toggle('is-on', showCrossLinks);
+    ensureLoop();
+  });
+
+  sandboxToggle.addEventListener('click', () => {
+    sandboxMode = !sandboxMode;
+    sandboxToggle.classList.toggle('is-sandbox-on', sandboxMode);
+    addNodeBtn.classList.toggle('visible', sandboxMode);
+    if (!sandboxMode) {
+      sandboxModal.classList.remove('open');
+    }
+    if (selectedNodeId) {
+      openInspector(selectedNodeId);
+    }
+  });
+
+  addNodeBtn.addEventListener('click', () => {
+    sandboxModal.classList.toggle('open');
+    if (sandboxModal.classList.contains('open')) {
+      newLabelInput.focus();
+    }
+  });
+
+  sandboxClose.addEventListener('click', () => {
+    sandboxModal.classList.remove('open');
+  });
+
+  newExpSlider.addEventListener('input', () => {
+    newExpVal.textContent = newExpSlider.value;
+  });
+
+  inspSlider.addEventListener('input', () => {
+    if (!selectedNodeId) return;
+    const node = nodeMap.get(selectedNodeId);
+    if (!node || node.type !== 'skill') return;
+    const val = parseInt(inspSlider.value, 10);
+    node.expertise = val;
+    node.r = radiusForExpertise(val);
+    inspSliderVal.textContent = `${val}/5`;
+    inspExpLabel.textContent = `Expertise Level: ${val}/5`;
+    inspStars.textContent = starsForExpertise(val);
+    inspBar.style.width = `${(val / 5) * 100}%`;
+    alpha = Math.max(alpha, 0.25);
+    ensureLoop();
+  });
+
+  sandboxAddSubmit.addEventListener('click', () => {
+    const label = newLabelInput.value.trim();
+    if (!label) {
+      newLabelInput.focus();
+      return;
+    }
+    const domainId = newDomainSelect.value;
+    const dom = domainMap.get(domainId);
+    const exp = parseInt(newExpSlider.value, 10) || 3;
+    const crossTargetId = newConnectSelect.value;
+    const hub = nodeMap.get('hub-' + domainId);
+    const id = 'sandbox-' + Date.now();
+
+    const angle = dom ? dom.angle + (Math.random() - 0.5) * 0.6 : 0;
+    const sx = (hub ? hub.x : 0) + Math.cos(angle) * 120;
+    const sy = (hub ? hub.y : 0) + Math.sin(angle) * 120;
+
+    const newNode = {
+      id,
+      label,
+      type: 'skill',
+      domain: domainId,
+      color: dom ? dom.color : '#38BDF8',
+      glow: dom ? dom.glow : 'rgba(56, 189, 248, 0.35)',
+      expertise: exp,
+      r: radiusForExpertise(exp),
+      description: 'Temporary Sandbox node added for interactive exploration.',
+      x: sx,
+      y: sy,
+      vx: 0,
+      vy: 0,
+      anchorX: sx,
+      anchorY: sy
+    };
+
+    nodes.push(newNode);
+    nodeMap.set(id, newNode);
+    if (hub) {
+      links.push({ source: hub.id, target: id, kind: 'primary', color: newNode.color });
+    }
+    if (crossTargetId && nodeMap.has(crossTargetId)) {
+      links.push({ source: id, target: crossTargetId, kind: 'cross', color: '#38BDF8' });
+    }
+
+    newLabelInput.value = '';
+    sandboxModal.classList.remove('open');
+    alpha = 0.6;
+    populateSandboxSelects();
+    focusAndSelectNode(id);
+  });
+
+  sandboxResetBtn.addEventListener('click', () => {
+    selectedNodeId = null;
+    inspector.classList.remove('open');
+    sandboxModal.classList.remove('open');
+    buildGraphFromData();
+    resetCamera();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    searchQuery = '';
+    searchClear.classList.remove('visible');
+    activeDomain = 'all';
+    domainPillsEl.querySelectorAll('.kn-domain-btn').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-domain') === 'all');
+    });
+    selectedNodeId = null;
+    inspector.classList.remove('open');
+    resetCamera();
+  });
+
+  inspClose.addEventListener('click', () => {
+    selectedNodeId = null;
+    inspector.classList.remove('open');
+    ensureLoop();
+  });
+
+  zoomInBtn.addEventListener('click', () => {
+    camera.targetZoom = Math.min(2.4, camera.targetZoom * 1.2);
+    camera.animating = true;
+    ensureLoop();
+  });
+
+  zoomOutBtn.addEventListener('click', () => {
+    camera.targetZoom = Math.max(0.45, camera.targetZoom * 0.82);
+    camera.animating = true;
+    ensureLoop();
+  });
+
+  // Pause simulation when scrolled out of view or tab hidden
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        isInView = entry.isIntersecting;
+        if (isInView) {
+          ensureLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      });
+    }, { threshold: 0.05 });
+    obs.observe(sectionEl);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && isInView) {
+      ensureLoop();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    ensureLoop();
+  }, { passive: true });
+
+  // Initialize
+  resizeCanvas();
+  populateUIControls();
+  buildGraphFromData();
+  camera.zoom = getFitZoom();
+  camera.targetZoom = camera.zoom;
+  ensureLoop();
+})();
