@@ -112,10 +112,9 @@
   }
 
   function getFitZoom() {
-    const minDim = Math.min(width, height);
-    if (width < 520) return 0.48;
-    if (width < 820) return 0.56;
-    return Math.max(0.5, Math.min(0.95, minDim / 680));
+    if (width < 520) return 0.45;
+    if (width < 820) return 0.62;
+    return Math.max(0.62, Math.min(0.98, Math.min(width / 960, height / 430)));
   }
 
   function buildGraphFromData() {
@@ -150,8 +149,9 @@
     nodes.push(centerNode);
     nodeMap.set(centerNode.id, centerNode);
 
-    // 2. Domain Hub Nodes
-    const domainRadius = 185;
+    // 2. Domain Hub Nodes (wide elliptical layout for half-screen landscape)
+    const domainRadiusX = 290;
+    const domainRadiusY = 125;
     const domainChildren = new Map();
     dataSource.domains.forEach((d) => domainChildren.set(d.id, []));
     dataSource.nodes.forEach((n) => {
@@ -161,8 +161,8 @@
     });
 
     dataSource.domains.forEach((d) => {
-      const ax = Math.cos(d.angle) * domainRadius;
-      const ay = Math.sin(d.angle) * domainRadius;
+      const ax = Math.cos(d.angle) * domainRadiusX;
+      const ay = Math.sin(d.angle) * domainRadiusY;
       const hubNode = {
         id: 'hub-' + d.id,
         label: d.label,
@@ -199,8 +199,8 @@
           : ((idx / (children.length - 1)) - 0.5) * spread;
         const angle = d.angle + offset;
         const dist = 115 + (idx % 2) * 28;
-        const sx = ax + Math.cos(angle) * dist;
-        const sy = ay + Math.sin(angle) * dist;
+        const sx = ax + Math.cos(angle) * dist * 1.28;
+        const sy = ay + Math.sin(angle) * dist * 0.85;
 
         const skillNode = {
           id: item.id,
