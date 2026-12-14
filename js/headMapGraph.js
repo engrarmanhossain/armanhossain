@@ -134,17 +134,18 @@
       domainMap.set(d.id, d);
     });
 
-    // 1. Center Node
+    // 1. Center Node (Big Red Circle)
     const c = dataSource.center;
     const centerNode = {
       id: c.id,
       label: c.label,
       type: 'center',
+      nodeType: 'center',
       domain: 'center',
-      color: '#38BDF8',
-      glow: 'rgba(56, 189, 248, 0.45)',
+      color: c.color || '#EF4444',
+      glow: 'rgba(239, 68, 68, 0.45)',
       expertise: c.expertise || 5,
-      r: 46,
+      r: 48,
       description: c.description,
       x: 0,
       y: 0,
@@ -213,6 +214,7 @@
           id: item.id,
           label: item.label,
           type: 'skill',
+          nodeType: item.nodeType || 'skill',
           domain: d.id,
           color: d.color,
           glow: d.glow,
@@ -538,12 +540,12 @@
       ctx.save();
       ctx.globalAlpha = nodeAlpha;
 
-      // Center Node Pulse Glow
+      // Center Node Pulse Glow (Red)
       if (n.type === 'center') {
         const pulseR = r + 10 + Math.sin(pulsePhase) * 3.5;
         const grad = ctx.createRadialGradient(pos.x, pos.y, r * 0.5, pos.x, pos.y, pulseR + 22);
-        grad.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
-        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        grad.addColorStop(0, 'rgba(239, 68, 68, 0.45)');
+        grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(pos.x, pos.y, pulseR + 22, 0, Math.PI * 2);
@@ -551,8 +553,8 @@
 
         ctx.beginPath();
         ctx.arc(pos.x, pos.y, pulseR, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.48)';
+        ctx.lineWidth = 1.6;
         ctx.stroke();
       } else if (n.type === 'domain') {
         // Distinct orbital ring for Domain Hubs
@@ -568,41 +570,64 @@
         ctx.fill();
       }
 
-      // Node Body
-      const bodyGrad = ctx.createRadialGradient(
-        pos.x - r * 0.32,
-        pos.y - r * 0.32,
-        r * 0.08,
-        pos.x,
-        pos.y,
-        r
-      );
+      // Node Body: Center = Big Red Circle, Skill = Filled, Project = Outlined Ring, Gap = Dashed Ring
+      const kind = n.nodeType || 'skill';
       if (n.type === 'center') {
-        bodyGrad.addColorStop(0, '#0EA5E9');
-        bodyGrad.addColorStop(0.65, '#0F172A');
-        bodyGrad.addColorStop(1, '#020617');
-      } else if (n.type === 'domain') {
-        bodyGrad.addColorStop(0, hexToRgba(n.color, 0.95));
-        bodyGrad.addColorStop(1, hexToRgba(n.color, 0.42));
+        const bodyGrad = ctx.createRadialGradient(pos.x - r * 0.28, pos.y - r * 0.28, r * 0.08, pos.x, pos.y, r);
+        bodyGrad.addColorStop(0, '#F87171');
+        bodyGrad.addColorStop(0.55, '#EF4444');
+        bodyGrad.addColorStop(1, '#991B1B');
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = bodyGrad;
+        ctx.fill();
+        ctx.lineWidth = isSelected ? 3 : 2.4;
+        ctx.strokeStyle = isSelected ? '#FFFFFF' : '#FCA5A5';
+        ctx.stroke();
+      } else if (n.type === 'domain' || kind === 'skill') {
+        const bodyGrad = ctx.createRadialGradient(pos.x - r * 0.32, pos.y - r * 0.32, r * 0.08, pos.x, pos.y, r);
+        if (n.type === 'domain') {
+          bodyGrad.addColorStop(0, hexToRgba(n.color, 0.95));
+          bodyGrad.addColorStop(1, hexToRgba(n.color, 0.45));
+        } else {
+          bodyGrad.addColorStop(0, hexToRgba(n.color, 0.92));
+          bodyGrad.addColorStop(1, hexToRgba(n.color, 0.52));
+        }
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = bodyGrad;
+        ctx.fill();
+        ctx.lineWidth = isSelected ? 2.6 : 1.7;
+        ctx.strokeStyle = isSelected ? '#FFFFFF' : hexToRgba(n.color, 0.98);
+        ctx.stroke();
+      } else if (kind === 'project') {
+        // Outlined Ring
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(8, 13, 26, 0.85)';
+        ctx.fill();
+        ctx.lineWidth = isSelected ? 3.6 : 3.0;
+        ctx.strokeStyle = isSelected ? '#FFFFFF' : n.color;
+        ctx.stroke();
       } else {
-        bodyGrad.addColorStop(0, hexToRgba(n.color, 0.82));
-        bodyGrad.addColorStop(1, 'rgba(8, 13, 26, 0.94)');
+        // Gap = Dashed Ring
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(8, 13, 26, 0.78)';
+        ctx.fill();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = isSelected ? 3.2 : 2.5;
+        ctx.strokeStyle = isSelected ? '#FFFFFF' : n.color;
+        ctx.stroke();
+        ctx.restore();
       }
 
-      ctx.beginPath();
-      ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = bodyGrad;
-      ctx.fill();
-
-      ctx.lineWidth = isSelected ? 2.6 : (n.type === 'center' ? 2.4 : 1.6);
-      ctx.strokeStyle = isSelected ? '#FFFFFF' : hexToRgba(n.color, 0.95);
-      ctx.stroke();
-
       // Subtle inner core ring for Level 5 Expert skill nodes
-      if (n.type === 'skill' && n.expertise >= 5 && r > 12) {
+      if (n.type === 'skill' && kind === 'skill' && n.expertise >= 5 && r > 12) {
         ctx.beginPath();
         ctx.arc(pos.x, pos.y, r - 4, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -696,10 +721,13 @@
     }
     const dom = domainMap.get(node.domain);
     const domainName = node.type === 'center' ? 'Core Hub' : (dom ? dom.label : 'Domain');
+    const typeLabel = node.type === 'skill'
+      ? (node.nodeType === 'project' ? 'Project' : (node.nodeType === 'gap' ? 'Gap' : 'Skill'))
+      : (node.type === 'domain' ? 'Area Hub' : 'Center');
     tooltipTitle.innerHTML = `<span class="kn-domain-dot" style="background:${node.color}"></span>${node.label}`;
     tooltipMeta.textContent = node.type === 'center'
       ? 'Center Hub • Core Engineer'
-      : `${domainName} • ${starsForExpertise(node.expertise)} (${node.expertise}/5)`;
+      : `${domainName} • ${typeLabel} • ${starsForExpertise(node.expertise)} (${node.expertise}/5)`;
     tooltip.style.left = Math.max(90, Math.min(width - 90, sx)) + 'px';
     tooltip.style.top = Math.max(46, sy - 10) + 'px';
     tooltip.classList.add('visible');
@@ -712,8 +740,11 @@
 
     const dom = domainMap.get(node.domain);
     const domainName = node.type === 'center' ? 'Center Hub' : (dom ? dom.label : node.label);
+    const typeTag = node.type === 'skill'
+      ? ' · ' + (node.nodeType === 'project' ? 'Project' : (node.nodeType === 'gap' ? 'Gap' : 'Skill'))
+      : '';
 
-    inspBadge.innerHTML = `<span class="kn-domain-dot" style="background:${node.color}"></span>${domainName}`;
+    inspBadge.innerHTML = `<span class="kn-domain-dot" style="background:${node.color}"></span>${domainName}${typeTag}`;
     inspBadge.style.borderColor = hexToRgba(node.color, 0.5);
     inspTitle.textContent = node.label;
     inspExpLabel.textContent = `Expertise Level: ${node.expertise}/5`;
