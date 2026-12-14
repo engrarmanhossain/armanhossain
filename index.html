@@ -2671,8 +2671,9 @@
     .kn-stage {
       position: relative;
       width: 100%;
-      height: 680px;
-      min-height: 680px;
+      height: 50vh;
+      min-height: 360px;
+      max-height: 540px;
       background: radial-gradient(circle at 50% 48%, rgba(15, 23, 42, 0.55) 0%, rgba(3, 7, 18, 0.88) 100%);
       overflow: hidden;
     }
@@ -3109,8 +3110,8 @@
 
     @media (max-width: 900px) {
       .kn-stage {
-        height: 560px;
-        min-height: 560px;
+        height: 50vh;
+        min-height: 340px;
       }
       .kn-inspector {
         top: auto;
@@ -3136,8 +3137,8 @@
         flex: 1 1 100%;
       }
       .kn-stage {
-        height: 480px;
-        min-height: 480px;
+        height: 50vh;
+        min-height: 320px;
       }
       .kn-size-legend {
         left: 10px;
@@ -3236,12 +3237,12 @@
         <ul class="nav-links">
           <li class="nav-link-item"><a href="#expertise">Overview</a></li>
           <li class="nav-link-item"><a href="#ai-expertise">AI Expertise</a></li>
-          <li class="nav-link-item"><a href="#knowledge-network">Head Map</a></li>
           <li class="nav-link-item"><a href="#research">Research Hub</a></li>
           <li class="nav-link-item"><a href="#career">Career</a></li>
           <li class="nav-link-item"><a href="#about">About</a></li>
           <li class="nav-link-item"><a href="#credentials">Credentials</a></li>
           <li class="nav-link-item"><a href="#services">Services</a></li>
+          <li class="nav-link-item"><a href="#knowledge-network">Head Map</a></li>
         </ul>
         <a href="#message-section" class="nav-cta-btn">
           Get in Touch ↗
@@ -3475,143 +3476,6 @@
       </div>
 
       <div class="ai-bento-grid" id="ai-projects-grid"></div>
-    </section>
-
-    <!-- SECTION: KNOWLEDGE NETWORK (HEAD MAP) -->
-    <section class="bento-section" id="knowledge-network">
-      <div class="section-wrap-header">
-        <span class="section-tag-pill">INTERACTIVE KNOWLEDGE NETWORK</span>
-        <h2 class="section-heading-lg">HOW EVERYTHING CONNECTS</h2>
-        <p class="section-heading-sub">Explore my interactive Head Map—node size reflects expertise level (1–5). Click any node to inspect details, drag to rearrange, zoom, or filter by domain.</p>
-      </div>
-
-      <div class="kn-shell">
-        <!-- Top Control Bar -->
-        <div class="kn-toolbar">
-          <div class="kn-search-wrap">
-            <span class="kn-search-icon" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            </span>
-            <input type="text" id="kn-search-input" class="kn-search-input" placeholder="Search skills, projects, tools..." aria-label="Search Knowledge Network">
-            <button type="button" id="kn-search-clear" class="kn-search-clear" aria-label="Clear search">&times;</button>
-          </div>
-
-          <div class="kn-domain-pills" id="kn-domain-pills" role="group" aria-label="Filter by domain">
-            <button type="button" class="kn-domain-btn active" data-domain="all">All Domains</button>
-          </div>
-
-          <div class="kn-actions-group">
-            <button type="button" id="kn-crosslinks-toggle" class="kn-ctrl-btn is-on" title="Toggle cross-domain dashed links">
-              <span aria-hidden="true">&#8644;</span> Cross-Links
-            </button>
-            <button type="button" id="kn-sandbox-toggle" class="kn-ctrl-btn" title="Experiment with temporary nodes and expertise sliders">
-              <span aria-hidden="true">&#9881;</span> Sandbox Mode
-            </button>
-            <button type="button" id="kn-add-node-btn" class="kn-ctrl-btn kn-add-btn" title="Add temporary node">
-              + Add Node
-            </button>
-            <button type="button" id="kn-reset-btn" class="kn-ctrl-btn" title="Re-center and reset zoom/pan">
-              &#8634; Reset View
-            </button>
-          </div>
-        </div>
-
-        <!-- Graph Viewport -->
-        <div class="kn-stage" id="kn-stage">
-          <canvas id="kn-canvas"></canvas>
-
-          <!-- Zoom Controls -->
-          <div class="kn-zoom-controls">
-            <button type="button" class="kn-zoom-btn" id="kn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
-            <button type="button" class="kn-zoom-btn" id="kn-zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
-          </div>
-
-          <!-- Hover Tooltip -->
-          <div class="kn-tooltip" id="kn-tooltip" role="status" aria-live="polite">
-            <div class="kn-tooltip-title" id="kn-tooltip-title"></div>
-            <div class="kn-tooltip-meta" id="kn-tooltip-meta"></div>
-          </div>
-
-          <!-- Size & Link Legend (Bottom-Left) -->
-          <div class="kn-size-legend" aria-label="Node size and link legend">
-            <div class="kn-legend-title">Expertise Depth (1–5)</div>
-            <div class="kn-legend-circles">
-              <span class="kn-legend-step"><span class="kn-legend-dot" style="width:8px;height:8px;"></span>1</span>
-              <span class="kn-legend-step"><span class="kn-legend-dot" style="width:11px;height:11px;"></span>2</span>
-              <span class="kn-legend-step"><span class="kn-legend-dot" style="width:14px;height:14px;"></span>3</span>
-              <span class="kn-legend-step"><span class="kn-legend-dot" style="width:17px;height:17px;"></span>4</span>
-              <span class="kn-legend-step"><span class="kn-legend-dot" style="width:20px;height:20px;"></span>5</span>
-            </div>
-            <div class="kn-legend-lines">
-              <span class="kn-legend-line-item"><span class="kn-line-sample-solid"></span> Primary</span>
-              <span class="kn-legend-line-item"><span class="kn-line-sample-dashed"></span> Cross-Domain</span>
-            </div>
-          </div>
-
-          <!-- Sandbox "+ Add Node" Popover -->
-          <div class="kn-sandbox-modal" id="kn-sandbox-modal" aria-label="Add temporary node">
-            <h4>
-              <span>Add Sandbox Node</span>
-              <button type="button" class="kn-close-btn" id="kn-sandbox-close" aria-label="Close">&times;</button>
-            </h4>
-            <div class="kn-sandbox-field">
-              <label for="kn-new-label">Node Label</label>
-              <input type="text" id="kn-new-label" placeholder="e.g. Python Automation" maxlength="36">
-            </div>
-            <div class="kn-sandbox-field">
-              <label for="kn-new-domain">Domain Cluster</label>
-              <select id="kn-new-domain"></select>
-            </div>
-            <div class="kn-sandbox-field">
-              <label for="kn-new-exp">Expertise Level: <span id="kn-new-exp-val">3</span>/5</label>
-              <input type="range" id="kn-new-exp" class="kn-sandbox-slider" min="1" max="5" value="3">
-            </div>
-            <div class="kn-sandbox-field">
-              <label for="kn-new-connect">Optional Cross-Link To</label>
-              <select id="kn-new-connect">
-                <option value="">None (Domain Hub only)</option>
-              </select>
-            </div>
-            <div class="kn-sandbox-modal-actions">
-              <button type="button" class="kn-sandbox-submit" id="kn-sandbox-add-submit">Add to Graph</button>
-              <button type="button" class="kn-sandbox-reset" id="kn-sandbox-reset-btn" title="Restore default portfolio data">Reset Data</button>
-            </div>
-          </div>
-
-          <!-- Interactive Node Inspector (Side Drawer / Floating Card) -->
-          <aside class="kn-inspector" id="kn-inspector" aria-label="Node Inspector">
-            <div class="kn-inspector-top">
-              <span class="kn-domain-badge" id="kn-insp-badge">Domain</span>
-              <button type="button" class="kn-close-btn" id="kn-insp-close" aria-label="Close inspector">&times;</button>
-            </div>
-            <h3 class="kn-inspector-title" id="kn-insp-title">Select a Node</h3>
-
-            <div class="kn-expertise-box">
-              <div class="kn-expertise-row">
-                <span id="kn-insp-exp-label">Expertise Level: 5/5</span>
-                <span class="kn-stars" id="kn-insp-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
-              </div>
-              <div class="kn-exp-bar-track">
-                <div class="kn-exp-bar-fill" id="kn-insp-bar" style="width: 100%; background: #38BDF8;"></div>
-              </div>
-              <div class="kn-sandbox-slider-wrap" id="kn-insp-slider-wrap">
-                <label for="kn-insp-slider">
-                  <span>Sandbox Expertise Slider</span>
-                  <span id="kn-insp-slider-val">5/5</span>
-                </label>
-                <input type="range" id="kn-insp-slider" class="kn-sandbox-slider" min="1" max="5" value="5">
-              </div>
-            </div>
-
-            <p class="kn-inspector-desc" id="kn-insp-desc"></p>
-
-            <div>
-              <div class="kn-connections-label">Connected Nodes</div>
-              <div class="kn-connected-pills" id="kn-insp-connections"></div>
-            </div>
-          </aside>
-        </div>
-      </div>
     </section>
 
     <!-- SECTION: RESEARCH PUBLICATIONS BENTO HUB -->
@@ -4278,6 +4142,143 @@
 
             <div id="msg-feedback" class="msg-feedback" style="margin-top: 12px;"></div>
           </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: KNOWLEDGE NETWORK (HEAD MAP) -->
+    <section class="bento-section" id="knowledge-network">
+      <div class="section-wrap-header">
+        <span class="section-tag-pill">INTERACTIVE KNOWLEDGE NETWORK</span>
+        <h2 class="section-heading-lg">HOW EVERYTHING CONNECTS</h2>
+        <p class="section-heading-sub">Explore my interactive Head Map—node size reflects expertise level (1–5). Click any node to inspect details, drag to rearrange, zoom, or filter by domain.</p>
+      </div>
+
+      <div class="kn-shell">
+        <!-- Top Control Bar -->
+        <div class="kn-toolbar">
+          <div class="kn-search-wrap">
+            <span class="kn-search-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </span>
+            <input type="text" id="kn-search-input" class="kn-search-input" placeholder="Search skills, projects, tools..." aria-label="Search Knowledge Network">
+            <button type="button" id="kn-search-clear" class="kn-search-clear" aria-label="Clear search">&times;</button>
+          </div>
+
+          <div class="kn-domain-pills" id="kn-domain-pills" role="group" aria-label="Filter by domain">
+            <button type="button" class="kn-domain-btn active" data-domain="all">All Domains</button>
+          </div>
+
+          <div class="kn-actions-group">
+            <button type="button" id="kn-crosslinks-toggle" class="kn-ctrl-btn is-on" title="Toggle cross-domain dashed links">
+              <span aria-hidden="true">&#8644;</span> Cross-Links
+            </button>
+            <button type="button" id="kn-sandbox-toggle" class="kn-ctrl-btn" title="Experiment with temporary nodes and expertise sliders">
+              <span aria-hidden="true">&#9881;</span> Sandbox Mode
+            </button>
+            <button type="button" id="kn-add-node-btn" class="kn-ctrl-btn kn-add-btn" title="Add temporary node">
+              + Add Node
+            </button>
+            <button type="button" id="kn-reset-btn" class="kn-ctrl-btn" title="Re-center and reset zoom/pan">
+              &#8634; Reset View
+            </button>
+          </div>
+        </div>
+
+        <!-- Graph Viewport -->
+        <div class="kn-stage" id="kn-stage">
+          <canvas id="kn-canvas"></canvas>
+
+          <!-- Zoom Controls -->
+          <div class="kn-zoom-controls">
+            <button type="button" class="kn-zoom-btn" id="kn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+            <button type="button" class="kn-zoom-btn" id="kn-zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
+          </div>
+
+          <!-- Hover Tooltip -->
+          <div class="kn-tooltip" id="kn-tooltip" role="status" aria-live="polite">
+            <div class="kn-tooltip-title" id="kn-tooltip-title"></div>
+            <div class="kn-tooltip-meta" id="kn-tooltip-meta"></div>
+          </div>
+
+          <!-- Size & Link Legend (Bottom-Left) -->
+          <div class="kn-size-legend" aria-label="Node size and link legend">
+            <div class="kn-legend-title">Expertise Depth (1–5)</div>
+            <div class="kn-legend-circles">
+              <span class="kn-legend-step"><span class="kn-legend-dot" style="width:8px;height:8px;"></span>1</span>
+              <span class="kn-legend-step"><span class="kn-legend-dot" style="width:11px;height:11px;"></span>2</span>
+              <span class="kn-legend-step"><span class="kn-legend-dot" style="width:14px;height:14px;"></span>3</span>
+              <span class="kn-legend-step"><span class="kn-legend-dot" style="width:17px;height:17px;"></span>4</span>
+              <span class="kn-legend-step"><span class="kn-legend-dot" style="width:20px;height:20px;"></span>5</span>
+            </div>
+            <div class="kn-legend-lines">
+              <span class="kn-legend-line-item"><span class="kn-line-sample-solid"></span> Primary</span>
+              <span class="kn-legend-line-item"><span class="kn-line-sample-dashed"></span> Cross-Domain</span>
+            </div>
+          </div>
+
+          <!-- Sandbox "+ Add Node" Popover -->
+          <div class="kn-sandbox-modal" id="kn-sandbox-modal" aria-label="Add temporary node">
+            <h4>
+              <span>Add Sandbox Node</span>
+              <button type="button" class="kn-close-btn" id="kn-sandbox-close" aria-label="Close">&times;</button>
+            </h4>
+            <div class="kn-sandbox-field">
+              <label for="kn-new-label">Node Label</label>
+              <input type="text" id="kn-new-label" placeholder="e.g. Python Automation" maxlength="36">
+            </div>
+            <div class="kn-sandbox-field">
+              <label for="kn-new-domain">Domain Cluster</label>
+              <select id="kn-new-domain"></select>
+            </div>
+            <div class="kn-sandbox-field">
+              <label for="kn-new-exp">Expertise Level: <span id="kn-new-exp-val">3</span>/5</label>
+              <input type="range" id="kn-new-exp" class="kn-sandbox-slider" min="1" max="5" value="3">
+            </div>
+            <div class="kn-sandbox-field">
+              <label for="kn-new-connect">Optional Cross-Link To</label>
+              <select id="kn-new-connect">
+                <option value="">None (Domain Hub only)</option>
+              </select>
+            </div>
+            <div class="kn-sandbox-modal-actions">
+              <button type="button" class="kn-sandbox-submit" id="kn-sandbox-add-submit">Add to Graph</button>
+              <button type="button" class="kn-sandbox-reset" id="kn-sandbox-reset-btn" title="Restore default portfolio data">Reset Data</button>
+            </div>
+          </div>
+
+          <!-- Interactive Node Inspector (Side Drawer / Floating Card) -->
+          <aside class="kn-inspector" id="kn-inspector" aria-label="Node Inspector">
+            <div class="kn-inspector-top">
+              <span class="kn-domain-badge" id="kn-insp-badge">Domain</span>
+              <button type="button" class="kn-close-btn" id="kn-insp-close" aria-label="Close inspector">&times;</button>
+            </div>
+            <h3 class="kn-inspector-title" id="kn-insp-title">Select a Node</h3>
+
+            <div class="kn-expertise-box">
+              <div class="kn-expertise-row">
+                <span id="kn-insp-exp-label">Expertise Level: 5/5</span>
+                <span class="kn-stars" id="kn-insp-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+              </div>
+              <div class="kn-exp-bar-track">
+                <div class="kn-exp-bar-fill" id="kn-insp-bar" style="width: 100%; background: #38BDF8;"></div>
+              </div>
+              <div class="kn-sandbox-slider-wrap" id="kn-insp-slider-wrap">
+                <label for="kn-insp-slider">
+                  <span>Sandbox Expertise Slider</span>
+                  <span id="kn-insp-slider-val">5/5</span>
+                </label>
+                <input type="range" id="kn-insp-slider" class="kn-sandbox-slider" min="1" max="5" value="5">
+              </div>
+            </div>
+
+            <p class="kn-inspector-desc" id="kn-insp-desc"></p>
+
+            <div>
+              <div class="kn-connections-label">Connected Nodes</div>
+              <div class="kn-connected-pills" id="kn-insp-connections"></div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>

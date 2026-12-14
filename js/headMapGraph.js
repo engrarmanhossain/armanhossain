@@ -113,9 +113,9 @@
 
   function getFitZoom() {
     const minDim = Math.min(width, height);
-    if (width < 520) return 0.56;
-    if (width < 820) return 0.72;
-    return Math.max(0.75, Math.min(1.02, minDim / 700));
+    if (width < 520) return 0.48;
+    if (width < 820) return 0.56;
+    return Math.max(0.5, Math.min(0.95, minDim / 680));
   }
 
   function buildGraphFromData() {
