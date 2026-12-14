@@ -158,8 +158,8 @@
     nodeMap.set(centerNode.id, centerNode);
 
     // 2. Domain Hub Nodes (wide elliptical layout for landscape canvas)
-    const domainRadiusX = 395;
-    const domainRadiusY = 168;
+    const domainRadiusX = 425;
+    const domainRadiusY = 185;
     const domainChildren = new Map();
     dataSource.domains.forEach((d) => domainChildren.set(d.id, []));
     dataSource.nodes.forEach((n) => {
@@ -206,7 +206,7 @@
           ? 0
           : ((idx / (children.length - 1)) - 0.5) * spread;
         const angle = d.angle + offset;
-        const dist = 128 + (idx % 2) * 34;
+        const dist = 140 + (idx % 2) * 38;
         const sx = ax + Math.cos(angle) * dist * 1.35;
         const sy = ay + Math.sin(angle) * dist * 0.92;
 
@@ -388,8 +388,8 @@
         const b = nodes[j];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        const rx = a.r + b.r + 126;
-        const ry = a.r + b.r + 54;
+        const rx = a.r + b.r + 142;
+        const ry = a.r + b.r + 58;
         const nx = dx / rx;
         const ny = dy / ry;
         const ellipDist = Math.hypot(nx, ny) || 0.01;
@@ -652,8 +652,9 @@
         const pillW = textW + padX * 2;
         const pillH = fontSize + 6;
 
-        // Place label radially outward (above if node is in upper half relative to hub/center)
-        const placeAbove = n.type === 'skill' && n.y < -40 && (n.y < (nodeMap.get('hub-' + n.domain)?.y || 0) - 8);
+        // Place label radially outward (above if node is above its hub)
+        const hubNode = nodeMap.get('hub-' + n.domain);
+        const placeAbove = n.type === 'skill' && hubNode && n.y < hubNode.y - 10;
         const pillX = pos.x - pillW / 2;
         const pillY = placeAbove ? (pos.y - r - pillH - 5) : (pos.y + r + 5);
         const radius = pillH / 2;

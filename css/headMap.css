@@ -98,19 +98,6 @@
     padding: 6px 8px;
     font-size: 11px;
   }
-
-  .kn-zoom-controls {
-    left: auto;
-    right: 14px;
-    top: 14px;
-    flex-direction: row;
-  }
-
-  .kn-size-legend {
-    left: auto;
-    right: 14px;
-    bottom: 14px;
-  }
 }
 
 .kn-search-wrap {
@@ -801,6 +788,22 @@
   color: var(--text-slate);
   font-size: 11.5px;
   cursor: pointer;
+}
+
+@media (min-width: 901px) {
+  .kn-zoom-controls {
+    left: auto;
+    right: 14px;
+    top: 14px;
+    flex-direction: row;
+  }
+
+  .kn-size-legend {
+    left: auto;
+    right: 14px;
+    bottom: 14px;
+    width: max-content;
+  }
 }
 
 @media (max-width: 900px) {
