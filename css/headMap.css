@@ -15,30 +15,30 @@
 @media (min-width: 901px) {
   #knowledge-network.bento-section {
     max-width: none !important;
-    width: calc(100% + 168px);
+    width: 100%;
     margin-left: 0;
     margin-right: 0;
   }
 
   #knowledge-network .kn-inspector {
-    right: 196px;
+    right: 16px;
   }
 }
 
 .kn-shell {
-  background: rgba(11, 17, 33, 0.52);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(11, 17, 33, 0.38);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 22px;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12), 0 16px 36px -10px rgba(0, 0, 0, 0.55), 0 0 20px rgba(56, 189, 248, 0.12);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12), 0 16px 36px -10px rgba(0, 0, 0, 0.55);
   overflow: hidden;
   position: relative;
   transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .kn-shell:hover {
-  border-color: rgba(56, 189, 248, 0.32);
+  border-color: rgba(56, 189, 248, 0.35);
   box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16), 0 20px 40px -10px rgba(0, 0, 0, 0.65), 0 0 28px rgba(56, 189, 248, 0.18);
 }
 
@@ -50,9 +50,7 @@
   gap: 8px 12px;
   padding: 10px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(3, 7, 18, 0.45);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(3, 7, 18, 0.52);
 }
 
 @media (min-width: 901px) {
@@ -60,17 +58,17 @@
     position: absolute;
     top: 14px;
     left: 14px;
-    width: 268px;
+    width: 262px;
     z-index: 18;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 9px;
+    gap: 8px;
     padding: 12px;
     border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(3, 7, 18, 0.56);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(3, 7, 18, 0.54);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
   }
 
   .kn-toolbar .kn-search-wrap {
@@ -85,7 +83,7 @@
   }
 
   .kn-toolbar .kn-domain-btn {
-    padding: 4px 9px;
+    padding: 4px 8px;
     font-size: 10.5px;
   }
 
@@ -102,9 +100,16 @@
   }
 
   .kn-zoom-controls {
-    left: 294px;
+    left: auto;
+    right: 14px;
     top: 14px;
     flex-direction: row;
+  }
+
+  .kn-size-legend {
+    left: auto;
+    right: 14px;
+    bottom: 14px;
   }
 }
 
