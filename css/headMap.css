@@ -27,7 +27,7 @@
 
 .kn-shell {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 22px;
   overflow: hidden;
   position: relative;
@@ -39,11 +39,64 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  padding: 10px 16px;
+  padding: 10px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(3, 7, 18, 0.35);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(3, 7, 18, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@media (min-width: 901px) {
+  .kn-toolbar {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: 268px;
+    z-index: 18;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(3, 7, 18, 0.56);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  .kn-toolbar .kn-search-wrap {
+    max-width: none;
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .kn-toolbar .kn-domain-pills {
+    flex: 0 0 auto;
+    gap: 5px;
+  }
+
+  .kn-toolbar .kn-domain-btn {
+    padding: 4px 9px;
+    font-size: 10.5px;
+  }
+
+  .kn-toolbar .kn-actions-group {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .kn-toolbar .kn-ctrl-btn {
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .kn-zoom-controls {
+    left: 294px;
+    top: 14px;
+    flex-direction: row;
+  }
 }
 
 .kn-search-wrap {
@@ -202,9 +255,9 @@
 .kn-stage {
   position: relative;
   width: 100%;
-  height: 62vh;
-  min-height: 460px;
-  max-height: 700px;
+  height: 66vh;
+  min-height: 500px;
+  max-height: 740px;
   background: transparent;
   overflow: hidden;
 }

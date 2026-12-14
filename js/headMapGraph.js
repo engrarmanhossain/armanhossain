@@ -115,9 +115,13 @@
   }
 
   function getFitZoom() {
-    if (width < 520) return 0.44;
-    if (width < 820) return 0.64;
-    return Math.max(0.65, Math.min(1.12, Math.min(width / 1020, height / 460)));
+    if (width < 520) return 0.42;
+    if (width < 820) return 0.62;
+    return Math.max(0.62, Math.min(1.05, Math.min((width - 280) / 920, height / 490)));
+  }
+
+  function getDefaultCenterX() {
+    return width >= 901 ? -110 : 0;
   }
 
   function buildGraphFromData() {
@@ -152,9 +156,9 @@
     nodes.push(centerNode);
     nodeMap.set(centerNode.id, centerNode);
 
-    // 2. Domain Hub Nodes (wide elliptical layout for half-screen landscape)
-    const domainRadiusX = 360;
-    const domainRadiusY = 148;
+    // 2. Domain Hub Nodes (wide elliptical layout for landscape canvas)
+    const domainRadiusX = 395;
+    const domainRadiusY = 168;
     const domainChildren = new Map();
     dataSource.domains.forEach((d) => domainChildren.set(d.id, []));
     dataSource.nodes.forEach((n) => {
@@ -382,8 +386,8 @@
         const b = nodes[j];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        const rx = a.r + b.r + 108;
-        const ry = a.r + b.r + 48;
+        const rx = a.r + b.r + 126;
+        const ry = a.r + b.r + 54;
         const nx = dx / rx;
         const ny = dy / ry;
         const ellipDist = Math.hypot(nx, ny) || 0.01;
@@ -761,7 +765,7 @@
   }
 
   function resetCamera() {
-    camera.targetX = 0;
+    camera.targetX = getDefaultCenterX();
     camera.targetY = 0;
     camera.targetZoom = getFitZoom();
     camera.animating = true;
@@ -1138,6 +1142,8 @@
   resizeCanvas();
   populateUIControls();
   buildGraphFromData();
+  camera.x = getDefaultCenterX();
+  camera.targetX = camera.x;
   camera.zoom = getFitZoom();
   camera.targetZoom = camera.zoom;
   ensureLoop();
