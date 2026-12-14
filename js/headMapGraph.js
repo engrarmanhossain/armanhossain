@@ -115,9 +115,9 @@
   }
 
   function getFitZoom() {
-    if (width < 520) return 0.36;
-    if (width < 820) return 0.52;
-    return Math.max(0.48, Math.min(0.92, Math.min(width / 1180, height / 520)));
+    if (width < 520) return 0.44;
+    if (width < 820) return 0.64;
+    return Math.max(0.65, Math.min(1.12, Math.min(width / 1020, height / 460)));
   }
 
   function buildGraphFromData() {
