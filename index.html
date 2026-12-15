@@ -2492,6 +2492,7 @@
 
   </style>
   <link rel="stylesheet" href="css/headMap.css">
+  <link rel="stylesheet" href="css/revitViewer.css">
 </head>
 <body>
 
@@ -2575,6 +2576,7 @@
         <ul class="nav-links">
           <li class="nav-link-item"><a href="#expertise">Overview</a></li>
           <li class="nav-link-item"><a href="#ai-expertise">AI Expertise</a></li>
+          <li class="nav-link-item"><a href="#revit-3d">Revit 3D</a></li>
           <li class="nav-link-item"><a href="#research">Research Hub</a></li>
           <li class="nav-link-item"><a href="#career">Career</a></li>
           <li class="nav-link-item"><a href="#about">About</a></li>
@@ -2814,6 +2816,48 @@
       </div>
 
       <div class="ai-bento-grid" id="ai-projects-grid"></div>
+    </section>
+
+    <!-- SECTION: 3D REVIT PROJECT ORBIT VIEWER -->
+    <section class="bento-section" id="revit-3d">
+      <div class="section-wrap-header">
+        <span class="section-tag-pill">REVIT 3D ARCHITECTURE</span>
+        <h2 class="section-heading-lg">3D REVIT MODEL</h2>
+        <p class="section-heading-sub">Interactive 4-view 360° orbit viewer. Click or drag to rotate through all 4 angles.</p>
+      </div>
+
+      <div class="revit-bento-card">
+        <div class="revit-topbar">
+          <div class="revit-hud-badge">
+            <span class="revit-hud-dot"></span>
+            <span id="revit-angle-label">0° · View 1 (1/4)</span>
+          </div>
+          <div class="revit-mode-controls">
+            <button type="button" id="revit-render-toggle" class="revit-ctrl-btn is-active">Studio Render: ON</button>
+            <button type="button" id="revit-auto-toggle" class="revit-ctrl-btn">Auto Orbit</button>
+          </div>
+        </div>
+
+        <div class="revit-stage is-rendered" id="revit-stage" aria-label="3D Revit Model Orbit Stage">
+          <div class="revit-viewport-3d" id="revit-viewport-3d">
+            <img src="assets/revit/revit-view-1.jpg" alt="3D Revit Model View 1 (0 degrees)" class="revit-view-img is-visible">
+            <img src="assets/revit/revit-view-2.jpg" alt="3D Revit Model View 2 (90 degrees)" class="revit-view-img">
+            <img src="assets/revit/revit-view-3.jpg" alt="3D Revit Model View 3 (180 degrees)" class="revit-view-img">
+            <img src="assets/revit/revit-view-4.jpg" alt="3D Revit Model View 4 (270 degrees)" class="revit-view-img">
+          </div>
+          <div class="revit-render-vignette"></div>
+          <button type="button" class="revit-nav-arrow revit-nav-prev" id="revit-prev-btn" aria-label="Rotate Left">&#8249;</button>
+          <button type="button" class="revit-nav-arrow revit-nav-next" id="revit-next-btn" aria-label="Rotate Right">&#8250;</button>
+          <div class="revit-hint-pill">Click or drag to rotate 360°</div>
+        </div>
+
+        <div class="revit-angle-bar" role="group" aria-label="Select 3D view angle">
+          <button type="button" class="revit-angle-btn is-active" data-view-index="0">View 1 · 0°</button>
+          <button type="button" class="revit-angle-btn" data-view-index="1">View 2 · 90°</button>
+          <button type="button" class="revit-angle-btn" data-view-index="2">View 3 · 180°</button>
+          <button type="button" class="revit-angle-btn" data-view-index="3">View 4 · 270°</button>
+        </div>
+      </div>
     </section>
 
     <!-- SECTION: RESEARCH PUBLICATIONS BENTO HUB -->
@@ -4360,6 +4404,7 @@
   </script>
   <script src="data/headMapData.js"></script>
   <script src="js/headMapGraph.js"></script>
+  <script src="js/revitViewer.js"></script>
 </body>
 </html>
 
