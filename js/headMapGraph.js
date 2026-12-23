@@ -70,6 +70,7 @@
   let alpha = 1;
   let dashOffset = 0;
   let pulsePhase = 0;
+  let floatTime = 0;
   let isInView = true;
   let rafId = null;
 
@@ -120,6 +121,27 @@
     return Math.max(0.62, Math.min(1.05, Math.min((width - 280) / 920, height / 490)));
   }
 
+  function assignFloatProps(node, scale) {
+    node.floatPhaseX = Math.random() * Math.PI * 2;
+    node.floatPhaseY = Math.random() * Math.PI * 2;
+    node.floatSpeedX = 0.65 + Math.random() * 0.55;
+    node.floatSpeedY = 0.75 + Math.random() * 0.65;
+    node.floatAmpX = (5 + Math.random() * 5) * scale;
+    node.floatAmpY = (6 + Math.random() * 6) * scale;
+    return node;
+  }
+
+  function getBubblePos(n) {
+    if (!n || n === dragNode || !n.floatAmpX) {
+      return { x: n.x, y: n.y };
+    }
+    const dx = Math.sin(floatTime * n.floatSpeedX + n.floatPhaseX) * n.floatAmpX
+      + Math.cos(floatTime * 0.45 + n.floatPhaseY) * (n.floatAmpX * 0.3);
+    const dy = Math.cos(floatTime * n.floatSpeedY + n.floatPhaseY) * n.floatAmpY
+      + Math.sin(floatTime * 0.52 + n.floatPhaseX) * (n.floatAmpY * 0.3);
+    return { x: n.x + dx, y: n.y + dy };
+  }
+
   function getDefaultCenterX() {
     return width >= 901 ? -110 : 0;
   }
@@ -154,6 +176,7 @@
       anchorX: 0,
       anchorY: 0
     };
+    assignFloatProps(centerNode, 0.35);
     nodes.push(centerNode);
     nodeMap.set(centerNode.id, centerNode);
 
@@ -188,6 +211,7 @@
         anchorX: ax,
         anchorY: ay
       };
+      assignFloatProps(hubNode, 0.72);
       nodes.push(hubNode);
       nodeMap.set(hubNode.id, hubNode);
 
@@ -228,6 +252,7 @@
           anchorX: sx,
           anchorY: sy
         };
+        assignFloatProps(skillNode, 1.0);
         nodes.push(skillNode);
         nodeMap.set(skillNode.id, skillNode);
 
@@ -468,8 +493,10 @@
       const b = nodeMap.get(l.target);
       if (!a || !b) continue;
 
-      const pa = worldToScreen(a.x, a.y);
-      const pb = worldToScreen(b.x, b.y);
+      const ba = getBubblePos(a);
+      const bb = getBubblePos(b);
+      const pa = worldToScreen(ba.x, ba.y);
+      const pb = worldToScreen(bb.x, bb.y);
 
       const aActive = isNodeHighlighted(a);
       const bActive = isNodeHighlighted(b);
@@ -519,7 +546,8 @@
 
     for (let i = 0; i < drawOrder.length; i++) {
       const n = drawOrder[i];
-      const pos = worldToScreen(n.x, n.y);
+      const bp = getBubblePos(n);
+      const pos = worldToScreen(bp.x, bp.y);
       const r = n.r * camera.zoom;
 
       // Skip off-screen nodes
@@ -690,6 +718,7 @@
     }
     dashOffset = (dashOffset + 0.35) % 44;
     pulsePhase = (pulsePhase + 0.04) % (Math.PI * 2);
+    floatTime += 0.022;
     stepPhysics();
     stepCamera();
     render();
@@ -707,8 +736,9 @@
     const world = screenToWorld(sx, sy);
     for (let i = nodes.length - 1; i >= 0; i--) {
       const n = nodes[i];
+      const bp = getBubblePos(n);
       const hitPad = 6 / camera.zoom;
-      if (Math.hypot(world.x - n.x, world.y - n.y) <= n.r + hitPad) {
+      if (Math.hypot(world.x - bp.x, world.y - bp.y) <= n.r + hitPad) {
         return n;
       }
     }
