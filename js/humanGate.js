@@ -1,22 +1,10 @@
 /**
- * First-Visit "Are You Human?" CAPTCHA Gate
- * Locks scrolling until visitor passes the verification challenge.
- * Persists verification for the current browser session via sessionStorage.
+ * "Are You Human?" CAPTCHA Gate
+ * Locks scrolling until visitor passes the verification challenge on every page load.
  */
 (function initHumanGate() {
-  const STORAGE_KEY = 'arman_human_verified';
   const overlay = document.getElementById('human-gate-overlay');
   if (!overlay) return;
-
-  try {
-    if (sessionStorage.getItem(STORAGE_KEY) === '1') {
-      overlay.classList.add('hg-verified');
-      overlay.style.display = 'none';
-      return;
-    }
-  } catch (e) {
-    // Ignore storage restriction
-  }
 
   const card = document.getElementById('hg-card');
   const checkBtn = document.getElementById('hg-check-btn');
@@ -103,11 +91,6 @@
     if (feedback) {
       feedback.className = 'hg-feedback is-ok';
       feedback.textContent = 'Verified! Entering portfolio...';
-    }
-    try {
-      sessionStorage.setItem(STORAGE_KEY, '1');
-    } catch (e) {
-      // Ignore storage restriction
     }
     document.documentElement.style.overflow = '';
     document.body.style.overflow = '';
