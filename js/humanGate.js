@@ -4,7 +4,7 @@
  * Replace CLOUDFLARE_SITE_KEY with your live Site Key from Cloudflare Dashboard -> Turnstile.
  */
 (function initCloudflareGate() {
-  const CLOUDFLARE_SITE_KEY = '1x00000000000000000000AA'; // Cloudflare official test key (always passes)
+  const CLOUDFLARE_SITE_KEY = '0x4AAAAAAG_k-iCyjVFQagIk';
   const overlay = document.getElementById('human-gate-overlay');
   const container = document.getElementById('hg-turnstile-box');
   const feedback = document.getElementById('hg-feedback');
