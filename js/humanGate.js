@@ -53,7 +53,8 @@
           if (feedback) {
             feedback.className = 'hg-feedback';
             if (String(errorCode) === '110200') {
-              feedback.textContent = 'Domain not allowed in Cloudflare Turnstile Hostname Management (Error 110200).';
+              var host = window.location.hostname || '(local file)';
+              feedback.textContent = 'Domain "' + host + '" is not allowed in Cloudflare Turnstile Hostname Management (Error 110200).';
             } else {
               feedback.textContent = 'Cloudflare verification error' + (errorCode ? ' (' + errorCode + ')' : '') + '. Please refresh and try again.';
             }
