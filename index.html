@@ -2494,6 +2494,7 @@
   <link rel="stylesheet" href="css/headMap.css">
   <link rel="stylesheet" href="css/revitViewer.css">
   <link rel="stylesheet" href="css/humanGate.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
 
@@ -2533,33 +2534,18 @@
     </div>
   </div>
 
-  <!-- First-Visit "Are You Human?" CAPTCHA Gate -->
+  <!-- Every-Load Cloudflare Turnstile Human Verification Gate -->
   <div id="human-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="hg-title-text">
     <div class="hg-card" id="hg-card">
       <div class="hg-pill">
         <span class="hg-dot"></span>
-        HUMAN VERIFICATION
+        CLOUDFLARE VERIFICATION
       </div>
       <h2 class="hg-title" id="hg-title-text">Are you human?</h2>
-      <p class="hg-sub">Complete this quick security check to access Engr. Arman Hossain's portfolio.</p>
+      <p class="hg-sub">Complete the Cloudflare security check below to access Engr. Arman Hossain's portfolio.</p>
 
-      <button type="button" class="hg-checkbox-row" id="hg-check-btn">
-        <span class="hg-checkbox-left">
-          <span class="hg-box" aria-hidden="true"></span>
-          <span>I am human</span>
-        </span>
-        <span class="hg-badge-tag">CAPTCHA</span>
-      </button>
-
-      <div class="hg-challenge-wrap" id="hg-challenge-wrap">
-        <div class="hg-canvas-row">
-          <canvas id="hg-captcha-canvas" width="250" height="64" aria-label="Verification code image"></canvas>
-          <button type="button" class="hg-refresh-btn" id="hg-refresh-btn" title="New code" aria-label="Generate new code">&#8635;</button>
-        </div>
-        <input type="text" id="hg-input" class="hg-input" maxlength="5" autocomplete="off" spellcheck="false" placeholder="ENTER 5-CHAR CODE" aria-label="Enter verification code">
-        <button type="button" class="hg-submit-btn" id="hg-submit-btn">Verify &amp; Enter Portfolio &rarr;</button>
-        <div class="hg-feedback" id="hg-feedback" role="alert"></div>
-      </div>
+      <div class="hg-turnstile-box" id="hg-turnstile-box"></div>
+      <div class="hg-feedback" id="hg-feedback" role="alert"></div>
     </div>
   </div>
 
