@@ -1,7 +1,6 @@
 /**
  * Cloudflare Turnstile Human Verification Gate
  * Locks scrolling until visitor passes Cloudflare Turnstile on every page load.
- * Replace CLOUDFLARE_SITE_KEY with your live Site Key from Cloudflare Dashboard -> Turnstile.
  */
 (function initCloudflareGate() {
   const CLOUDFLARE_SITE_KEY = '0x4AAAAAAG_k-iCyjVFQagIk';
@@ -14,7 +13,15 @@
   document.documentElement.style.overflow = 'hidden';
   document.body.style.overflow = 'hidden';
 
-  let rendered = false;
+  if (window.location.protocol === 'file:') {
+    if (feedback) {
+      feedback.className = 'hg-feedback';
+      feedback.textContent = 'Cloudflare Turnstile requires http:// or https:// (cannot run on file://). Open via localhost or GitHub Pages.';
+    }
+    return;
+  }
+
+  let widgetId = null;
   let attempts = 0;
 
   function unlockPortfolio() {
@@ -33,25 +40,33 @@
   }
 
   function renderWidget() {
-    if (rendered) return;
+    if (widgetId !== null) return;
     if (window.turnstile && typeof window.turnstile.render === 'function') {
-      rendered = true;
-      window.turnstile.render(container, {
+      widgetId = window.turnstile.render(container, {
         sitekey: CLOUDFLARE_SITE_KEY,
         theme: 'dark',
+        retry: 'auto',
         callback: function () {
           unlockPortfolio();
         },
-        'error-callback': function () {
+        'error-callback': function (errorCode) {
           if (feedback) {
             feedback.className = 'hg-feedback';
-            feedback.textContent = 'Cloudflare verification encountered an error. Please retry.';
+            if (String(errorCode) === '110200') {
+              feedback.textContent = 'Domain not allowed in Cloudflare Turnstile Hostname Management (Error 110200).';
+            } else {
+              feedback.textContent = 'Cloudflare verification error' + (errorCode ? ' (' + errorCode + ')' : '') + '. Please refresh and try again.';
+            }
           }
+          return true;
         },
         'expired-callback': function () {
           if (feedback) {
             feedback.className = 'hg-feedback';
             feedback.textContent = 'Verification expired. Please complete the check again.';
+          }
+          if (window.turnstile && widgetId !== null) {
+            window.turnstile.reset(widgetId);
           }
         }
       });
@@ -59,7 +74,7 @@
     }
 
     attempts++;
-    if (attempts < 40) {
+    if (attempts < 50) {
       setTimeout(renderWidget, 150);
     } else if (feedback) {
       feedback.className = 'hg-feedback';
